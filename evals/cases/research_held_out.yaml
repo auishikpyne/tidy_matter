@@ -1,0 +1,61 @@
+# Held-out questions for legal research search. Written 2026-12-23 BEFORE the search was changed, and not used to
+# tune it. Every expected passage was read in the library (research_library.json). Same format as research.yaml.
+# STATUS: draft, to be reviewed by an attorney.
+#   run: ~/miniconda3/envs/agent/bin/python evals/run_research_eval.py research_held_out.yaml
+top: 5
+
+citations: []
+
+questions:
+  - {q: "previously deported person wants to come back", any_of: ["8 U.S.C. 1182(a)(9)(A)", "8 U.S.C. 1182(a)(9)(C)"]}
+  - {q: "vaccination requirement for immigrants", any_of: ["8 U.S.C. 1182(a)(1)(A)(ii)"]}
+  - {q: "communist party membership", any_of: ["8 U.S.C. 1182(a)(3)(D)"]}
+  - {q: "helping another person enter the country illegally", any_of: ["8 U.S.C. 1182(a)(6)(E)"]}
+  - {q: "someone who voted in an election although not a citizen", any_of: ["8 U.S.C. 1182(a)(10)(D)"]}
+  - {q: "false claim to U.S. citizenship", any_of: ["8 U.S.C. 1182(a)(6)(C)(ii)"]}
+  - {q: "waiver for criminal grounds for a spouse or parent of a citizen or resident", any_of: ["8 U.S.C. 1182(h)"]}
+  - {q: "drug trafficking inadmissibility", any_of: ["8 U.S.C. 1182(a)(2)(C)"]}
+  - {q: "category for brothers and sisters of U.S. citizens", any_of: ["8 U.S.C. 1153(a)(4)"]}
+  - {q: "can the child keep the old priority date after turning 21", any_of: ["8 U.S.C. 1153(h)(3)"]}
+  - {q: "how long does the sponsor's obligation last, 40 quarters of work", any_of: ["8 U.S.C. 1183a(a)(3)", "8 U.S.C. 1183a(a)(2)", "8 CFR 213a.2(e)"]}
+  - {q: "sponsor moved, must they report the new address", any_of: ["8 U.S.C. 1183a(d)", "8 CFR 213a.3"]}
+  - {q: "hardship waiver if the couple cannot file the joint petition", any_of: ["8 U.S.C. 1186a(c)(4)"]}
+  - {q: "petition after the couple divorces", any_of: ["8 CFR 205.1(a)(3)(i)(D)"]}
+  - {q: "how long is an immigrant visa valid", any_of: ["8 U.S.C. 1201(c)"]}
+  - {q: "new evidence within one year after a visa refusal", any_of: ["22 CFR 42.81(e)"]}
+  - {q: "what happens if we do not answer a request for evidence in time", any_of: ["8 CFR 103.2(b)(13)"]}
+  - {q: "who must sign the form, can a parent sign for a child", any_of: ["8 CFR 103.2(a)(2)"]}
+  - {q: "adopted child adoption before age sixteen", any_of: ["8 CFR 204.2(d)(2)(vii)", "8 U.S.C. 1101(b)(1)(E)"]}
+  - {q: "biometrics appointment", any_of: ["8 CFR 103.2(b)(9)", "8 CFR 103.2(b)(10)", "8 CFR 103.2(b)(13)"]}
+
+not_in_library:
+  - {q: "premium processing fee for Form I-129", none: true}
+  - {q: "how to get a U.S. passport for a newborn baby", none: true}
+  - {q: "STEM OPT extension 24 months", none: true}
+  - {q: "credible fear interview after expedited removal", none: true}
+  - {q: "bond hearing before an immigration judge", none: true}
+  - {q: "employer deadline to complete Form I-9", none: true}
+  - {q: "245(k) exemption for working without authorization", none: true}
+  - {q: "travel on advance parole while the I-485 is pending", none: true}
+  - {q: "renew an expired green card with Form I-90", none: true}
+  - {q: "five years of continuous residence to become a citizen", none: true}
+  - {q: "automatic citizenship under the Child Citizenship Act", none: true}
+  - {q: "30 day deadline to appeal to the Board of Immigration Appeals", none: true}
+  - {q: "motion to reopen an in absentia removal order", none: true}
+  - {q: "H-1B portability to a new employer", none: true}
+  - {q: "E-Verify for federal contractors", none: true}
+  - {q: "TN visa for Canadian engineers", none: true}
+  - {q: "refugee travel document application", none: true}
+  - {q: "REAL ID driver's license requirements", none: true}
+  - {q: "criminal penalty for harboring undocumented immigrants", none: true}
+  - {q: "mandatory detention while the case is pending", none: true}
+  - {q: "FOIA request for an A-file", none: true}
+  - {q: "Social Security number for a new immigrant", none: true}
+  - {q: "selective service registration", none: true}
+  - {q: "married filing jointly tax status", none: true}
+  - {q: "eviction notice period in California", none: true}
+  - {q: "opposing a trademark registration", none: true}
+  - {q: "workers compensation claim time limit", none: true}
+  - {q: "chapter 7 bankruptcy means test", none: true}
+  - {q: "Medicaid five year bar for green card holders", none: true}
+  - {q: "weather in Dhaka in January", none: true}

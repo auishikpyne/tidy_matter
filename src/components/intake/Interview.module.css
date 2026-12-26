@@ -1,0 +1,69 @@
+/* The client's interview. Phone first: big tap targets, readable text. */
+.wrap {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--line);
+}
+.bar { height: 4px; background: #f3f1ec; }
+.barFill { height: 100%; background: var(--accent); transition: width 0.3s ease; }
+
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  /* Fit the screen (phone or computer) so the answer box stays in view */
+  max-height: max(240px, calc(100vh - 400px));
+  max-height: max(240px, calc(100dvh - 400px));
+  overflow-y: auto;
+  background: var(--paper);
+}
+.msg {
+  max-width: 86%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  font-size: 15px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.assistant {
+  align-self: flex-start;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  color: var(--ink);
+  border-bottom-left-radius: 4px;
+}
+.client {
+  align-self: flex-end;
+  background: var(--accent);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+.typing { color: var(--muted); font-style: italic; }
+
+.composer {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  padding: 12px;
+  border-top: 1px solid var(--line);
+}
+.composer textarea {
+  flex: 1;
+  min-height: 48px;
+  max-height: 160px;
+  resize: vertical;
+  font-size: 16px; /* 16px stops phones from zooming in */
+}
+.send { min-height: 48px; min-width: 84px; }
+.foot { margin: 0; padding: 0 16px 12px; }

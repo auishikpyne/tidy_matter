@@ -1,0 +1,363 @@
+.layout {
+  display: flex;
+  height: 100vh;
+  background-color: #fbfaf7; /* Light Theme Background */
+  color: #0d1b2e;
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+}
+
+.sidebar {
+  width: 250px;
+  flex-shrink: 0;
+  background-color: #ffffff;
+  border-right: 1px solid #e6e3db;
+  display: flex;
+  flex-direction: column;
+  transition: width 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+  overflow: hidden;
+  position: relative;
+}
+
+.sidebarCollapsed {
+  width: 64px;
+}
+
+.firmBrand {
+  font-family: var(--font-serif), Georgia, serif;
+  letter-spacing: -0.01em;
+  padding: 1.25rem 1.25rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #1f4f8f;
+  border-bottom: 1px solid #e6e3db;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 64px;
+  box-sizing: border-box;
+}
+
+.firmBrandCollapsed {
+  padding: 1.25rem 0.5rem;
+  justify-content: center;
+}
+
+.brandLogoMark {
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: #1f4f8f;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.sidebarToggleBtn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: #94a3b8;
+  cursor: pointer;
+  padding: 5px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.sidebarToggleBtn:hover {
+  background: #f3f1ec;
+  color: #0d1b2e;
+  border-color: #e6e3db;
+}
+
+.headerToggleBtn {
+  background: transparent;
+  border: 1px solid #e6e3db;
+  color: #64748b;
+  cursor: pointer;
+  padding: 6px;
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s ease;
+}
+
+.headerToggleBtn:hover {
+  background: #fbfaf7;
+  color: #1f4f8f;
+  border-color: #cbd5e1;
+}
+
+.nav {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 0;
+  flex-grow: 1;
+  gap: 2px;
+}
+
+.navLink {
+  padding: 0.75rem 1.25rem;
+  color: #475569;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 0.9rem;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  white-space: nowrap;
+}
+
+.navLinkCollapsed {
+  padding: 0.75rem 0;
+  justify-content: center;
+}
+
+.navIcon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+}
+
+.navText {
+  white-space: nowrap;
+  opacity: 1;
+  transition: opacity 0.15s ease;
+}
+
+.navTextHidden {
+  display: none;
+}
+
+.navLink:hover, .navLinkActive {
+  background-color: #eef3fa;
+  color: #1f4f8f;
+  border-right: 3px solid #1f4f8f;
+}
+
+.mainContent {
+  flex-grow: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  transition: all 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.header {
+  height: 64px;
+  flex-shrink: 0;
+  background-color: #ffffff;
+  border-bottom: 1px solid #e6e3db;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2rem;
+}
+
+.searchBar {
+  display: flex;
+  align-items: center;
+  background-color: #f3f1ec;
+  border-radius: 6px;
+  padding: 0.5rem 1rem;
+  width: 400px;
+}
+
+.searchInput {
+  border: none;
+  background: none;
+  outline: none;
+  width: 100%;
+  color: #334155;
+  font-size: 0.95rem;
+}
+
+.searchInput::placeholder {
+  color: #94a3b8;
+}
+
+.userProfile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.profileBtn {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: #fbfaf7;
+  border: 1px solid #e6e3db;
+  padding: 4px 10px 4px 6px;
+  border-radius: 9999px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.profileBtn:hover {
+  background: #f3f1ec;
+  border-color: #cbd5e1;
+}
+
+.profileMeta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  line-height: 1.2;
+}
+
+.profileName {
+  font-size: 0.85rem;
+  color: #0d1b2e;
+  font-weight: 600;
+}
+
+.roleBadge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  display: inline-block;
+  margin-top: 1px;
+}
+
+.roleBadgeAttorney {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+}
+
+.roleBadgeParalegal {
+  background: #faf5ff;
+  color: #7e22ce;
+  border: 1px solid #e9d5ff;
+}
+
+.avatar {
+  width: 34px;
+  height: 34px;
+  background: #0d1b2e;
+  color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: bold;
+  font-size: 0.9rem;
+  box-shadow: 0 2px 5px rgba(2, 132, 199, 0.25);
+  flex-shrink: 0;
+}
+
+.profileDropdown {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  width: 260px;
+  background: #ffffff;
+  border: 1px solid #e6e3db;
+  border-radius: 12px;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
+  padding: 1rem;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.dropdownHeader {
+  border-bottom: 1px solid #f3f1ec;
+  padding-bottom: 0.75rem;
+}
+
+.dropdownName {
+  font-weight: 700;
+  color: #0d1b2e;
+  font-size: 0.95rem;
+}
+
+.dropdownEmail {
+  font-size: 0.8rem;
+  color: #64748b;
+  margin-top: 2px;
+  word-break: break-all;
+}
+
+.dropdownMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.dropdownActionBtn {
+  width: 100%;
+  padding: 0.55rem 0.75rem;
+  background: #fbfaf7;
+  border: 1px solid #e6e3db;
+  border-radius: 6px;
+  color: #ef4444;
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: all 0.15s ease;
+}
+
+.dropdownActionBtn:hover {
+  background: #fef2f2;
+  border-color: #fca5a5;
+}
+
+.pageContent {
+  flex-grow: 1;
+  overflow-y: scroll;
+  padding: 2rem;
+}
+
+/* ---------- phones and narrow windows: the sidebar becomes a drawer ---------- */
+.backdrop { display: none; }
+
+@media (max-width: 768px) {
+  .sidebar {
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 272px;
+    max-width: 85vw;
+    z-index: 1001;
+    transform: translateX(-100%);
+    transition: transform 0.22s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: none;
+  }
+  .sidebarOpen {
+    transform: translateX(0);
+    box-shadow: 0 12px 40px rgba(13, 27, 46, 0.18);
+  }
+  .backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background: rgba(13, 27, 46, 0.35);
+  }
+  .header { padding: 0 1rem; }
+  .profileMeta { display: none; }      /* avatar only; name is in the menu */
+  .pageContent { padding: 1rem; }
+  .pageContentFlush { padding: 0; }    /* these screens set their own phone padding */
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar, .mainContent { transition: none; }
+}

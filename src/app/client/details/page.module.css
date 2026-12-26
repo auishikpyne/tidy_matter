@@ -1,0 +1,57 @@
+.top { margin-bottom: 16px; }
+.back { display: inline-block; margin-bottom: 10px; font-size: 14px; color: var(--muted); text-decoration: none; }
+.back:hover { color: var(--ink); }
+
+/* ---------- progress: one bar per step ---------- */
+.progress { display: flex; gap: 6px; margin-bottom: 16px; }
+.progress span { flex: 1; height: 5px; border-radius: 999px; background: #e9e6df; }
+.progress .stepDone { background: var(--ok); }
+.progress .stepNow { background: var(--accent); }
+
+/* ---------- one step ---------- */
+.card { padding: 22px; }
+.stepLabel { margin: 0; font-size: 13px; font-weight: 600; color: var(--muted); }
+.stepTitle { margin: 2px 0 0; font-size: 20px; font-weight: 650; }
+.fields { display: flex; flex-direction: column; gap: 22px; margin-top: 20px; }
+.optional { font-weight: 400; color: var(--muted); }
+.fieldError { margin: 0; font-size: 13px; color: var(--bad); }
+
+.choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.choice {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px;
+  border: 1px solid var(--line-strong); border-radius: 8px; font-size: 15px; cursor: pointer; background: var(--surface);
+}
+.choice input { accent-color: var(--accent); margin: 0; }
+.choice:hover { border-color: var(--ink); }
+.chosen { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.choices[aria-invalid='true'] .choice, .grid input[aria-invalid='true'], .fields input[aria-invalid='true'] { border-color: var(--bad); }
+
+.group { margin: 0; padding: 16px; border: 1px solid var(--line); border-radius: 10px; background: #fcfbf8; min-width: 0; }
+.groupLegend { padding: 0 6px; margin-left: -6px; font-size: 15px; font-weight: 650; }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; margin-top: 8px; }
+.wide { grid-column: 1 / -1; }
+
+.actions { display: flex; justify-content: space-between; gap: 10px; margin-top: 24px; }
+.actions button { min-height: 44px; min-width: 120px; }
+.after { margin: 10px 0 0; text-align: right; }
+
+/* ---------- review ---------- */
+.summary { display: flex; flex-direction: column; gap: 10px; }
+.summaryPart { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 18px; }
+.summaryHead { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.summaryHead h3 { margin: 0; font-size: 15px; font-weight: 650; }
+.summary dl { margin: 8px 0 0; display: flex; flex-direction: column; gap: 6px; }
+.summary dl div { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 12px; font-size: 14px; }
+.summary dt { color: var(--muted); }
+.summary dd { margin: 0; overflow-wrap: anywhere; white-space: pre-line; }
+.notDone { margin: 6px 0 0; font-size: 14px; color: var(--warn); }
+.done { display: flex; flex-direction: column; gap: 2px; margin-bottom: 14px; }
+
+@media (max-width: 720px) {
+  .card { padding: 16px; }
+  .grid { grid-template-columns: 1fr; }
+  .group { padding: 12px; }
+  .summary dl div { grid-template-columns: 1fr; gap: 0; }
+  .actions button { flex: 1; min-width: 0; }
+  .after { text-align: left; }
+}

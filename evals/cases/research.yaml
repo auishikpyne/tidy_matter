@@ -1,0 +1,100 @@
+# Eval for legal research search (docs/legal-research.md, "What it cannot guarantee").
+#
+# Measures finding: for each question, does a correct passage come back near the top?
+# (Exactness of the text and citations is guaranteed by code and tested separately in
+# tests/test_verdikt_research.py.)
+#
+# Every expected passage below was read in the library (research_library.json) and its
+# words answer the question. Nothing here is cited from memory. STATUS: draft, to be
+# reviewed by an attorney before a firm relies on the scores.
+#
+#   q        what a lawyer would type
+#   any_of   correct passages; the question passes when one of them (or a passage that
+#            contains it, or one of its own parts) is in the top `top` results. A firm-wide
+#            definition is written "citation | heading".
+#   none     true: the library cannot answer it; passes only on "No source found".
+#
+# Targets before a firm relies on it: >= 95% of citation and question cases pass;
+# every "none" case passes.
+top: 5
+
+citations:
+  - {q: "8 CFR 204.2(a)(2)", any_of: ["8 CFR 204.2(a)(2)"]}
+  - {q: "INA 203(a)(2)(A)", any_of: ["8 U.S.C. 1153(a)(2)(A)"]}
+  - {q: "8 U.S.C. § 1182(a)(9)(B)(v)", any_of: ["8 U.S.C. 1182(a)(9)(B)(v)"]}
+  - {q: "22 CFR 42.65(b)", any_of: ["22 CFR 42.65(b)"]}
+  - {q: "204.2(i)(3)", any_of: ["8 CFR 204.2(i)(3)"]}
+  - {q: "INA 213A(f)(1)(E)", any_of: ["8 U.S.C. 1183a(f)(1)(E)"]}
+  - {q: "8 C.F.R. 216.4(a)(1)", any_of: ["8 CFR 216.4(a)(1)"]}
+  - {q: "INA 212(a)(6)(C)(i)", any_of: ["8 U.S.C. 1182(a)(6)(C)(i)"]}
+  - {q: "INA 221(g)", any_of: ["8 U.S.C. 1201(g)"]}
+  - {q: "INA section 204(c)", any_of: ["8 U.S.C. 1154(c)"]}
+
+questions:
+  # Who qualifies, and the family relationships
+  - {q: "who qualifies for the F2A category", any_of: ["8 U.S.C. 1153(a)(2)(A)"]}
+  - {q: "visa category for the spouse of a green card holder", any_of: ["8 U.S.C. 1153(a)(2)(A)"]}
+  - {q: "immediate relative definition", any_of: ["8 U.S.C. 1151(b)(2)(A)(i)", "22 CFR 42.21(a)"]}
+  - {q: "legal definition of child for immigration", any_of: ["8 U.S.C. 1101(b)(1)"]}
+  - {q: "proxy marriage where the spouses were not physically present", any_of: ["8 U.S.C. 1101(a)(35)"]}
+  - {q: "can the beneficiary's children come too as derivatives", any_of: ["8 U.S.C. 1153(d)"]}
+  - {q: "child turns 21 before a visa becomes available, how is age calculated", any_of: ["8 U.S.C. 1153(h)(1)", "8 CFR 204.2(i)(2)"]}
+  # The petition
+  - {q: "who files Form I-130 for a relative", any_of: ["8 CFR 204.1(a)(1)", "8 U.S.C. 1154(a)(1)(A)(i)"]}
+  - {q: "what is the priority date of a family petition", any_of: ["8 CFR 204.1(b)"]}
+  - {q: "documents required with a petition for a spouse", any_of: ["8 CFR 204.2(a)(2)"]}
+  - {q: "proof that prior marriages were legally ended", any_of: ["8 CFR 204.2(a)(2)", "8 U.S.C. 1154(a)(2)"]}
+  - {q: "evidence that the marriage is bona fide", any_of: ["8 CFR 204.2(a)(1)(iii)(B)", "8 CFR 204.2(a)(2)"]}
+  - {q: "petitioner married within five years of getting a green card through a prior marriage", any_of: ["8 CFR 204.2(a)(1)(i)", "8 U.S.C. 1154(a)(2)"]}
+  - {q: "marriage fraud bar on approving a later petition", any_of: ["8 U.S.C. 1154(c)", "8 CFR 204.2(a)(1)(ii)"]}
+  - {q: "what happens to an F2A petition when the petitioner naturalizes", any_of: ["8 CFR 204.2(i)(3)"]}
+  - {q: "unmarried son of a citizen gets married, what happens to the petition", any_of: ["8 CFR 204.2(i)(1)(i)"]}
+  # Evidence
+  - {q: "birth certificate does not exist, what secondary evidence can be used", any_of: ["8 CFR 103.2(b)(2)(i)", "8 CFR 103.2(b)(2)(ii)"]}
+  - {q: "certified English translation of foreign language documents", any_of: ["8 CFR 103.2(b)(3)", "8 CFR 204.1(f)(3)"]}
+  - {q: "can photocopies be submitted instead of originals", any_of: ["8 CFR 103.2(b)(4)", "8 CFR 204.1(f)(2)"]}
+  - {q: "request for evidence or notice of intent to deny", any_of: ["8 CFR 103.2(b)(8)"]}
+  - {q: "chance to rebut derogatory information before a denial", any_of: ["8 CFR 103.2(b)(16)(i)"]}
+  # Withdrawal and revocation
+  - {q: "how to withdraw a petition", any_of: ["8 CFR 103.2(b)(6)", "8 CFR 205.1(a)(3)(i)(A)"]}
+  - {q: "petition automatically revoked when the petitioner dies", any_of: ["8 CFR 205.1(a)(3)(i)(C)", "8 CFR 205.1(a)(3)(i)"]}
+  - {q: "revoking an approved petition for good and sufficient cause", any_of: ["8 U.S.C. 1155", "8 CFR 205.2(a)"]}
+  # Affidavit of support
+  - {q: "requirements to be a sponsor, age and domicile", any_of: ["8 CFR 213a.2(c)(1)(i)", "8 U.S.C. 1183a(f)(1)"]}
+  - {q: "sponsor income must be 125 percent of the poverty line", any_of: ["8 U.S.C. 1183a(f)(1)(E)", "8 U.S.C. 1183a(a)(1)(A)", "8 CFR 213a.2(c)(2)(ii)(C)"]}
+  - {q: "what is a joint sponsor", any_of: ["8 CFR 213a.1 | Definition of \"Joint sponsor\""]}
+  - {q: "how is household size counted for the affidavit of support", any_of: ["8 CFR 213a.1 | Definition of \"Household size\"", "8 CFR 213a.2(c)(2)(ii)(B)"]}
+  - {q: "is a separate affidavit of support needed for each beneficiary", any_of: ["8 CFR 213a.2(a)(1)(iii)"]}
+  - {q: "substitute sponsor after the petitioner dies", any_of: ["8 CFR 213a.2(c)(2)(iii)(D)"]}
+  # Inadmissibility and waivers
+  - {q: "public charge ground of inadmissibility", any_of: ["8 U.S.C. 1182(a)(4)(A)", "8 U.S.C. 1182(a)(4)(C)"]}
+  - {q: "family immigrant without an affidavit of support is inadmissible", any_of: ["8 U.S.C. 1182(a)(4)(C)", "8 CFR 213a.2(a)(1)(i)(A)"]}
+  - {q: "3 year and 10 year bars for unlawful presence", any_of: ["8 U.S.C. 1182(a)(9)(B)(i)"]}
+  - {q: "waiver of the unlawful presence bar for extreme hardship", any_of: ["8 U.S.C. 1182(a)(9)(B)(v)"]}
+  - {q: "fraud or willful misrepresentation of a material fact", any_of: ["8 U.S.C. 1182(a)(6)(C)(i)"]}
+  - {q: "waiver for fraud or misrepresentation", any_of: ["8 U.S.C. 1182(i)(1)"]}
+  - {q: "crime involving moral turpitude", any_of: ["8 U.S.C. 1182(a)(2)(A)(i)"]}
+  # At the consulate
+  - {q: "immigrant visa medical examination", any_of: ["22 CFR 42.66(a)"]}
+  - {q: "must the applicant appear in person before the consular officer", any_of: ["22 CFR 42.62(a)"]}
+  - {q: "police certificate requirement", any_of: ["22 CFR 42.65(b)", "22 CFR 42.65(c)(1)"]}
+  - {q: "documents an immigrant visa applicant must present", any_of: ["8 U.S.C. 1202(b)", "22 CFR 42.65(b)", "22 CFR 42.65(a)"]}
+  - {q: "grounds for refusing an immigrant visa", any_of: ["22 CFR 42.81(a)", "8 U.S.C. 1201(g)"]}
+  - {q: "per country limit of 7 percent", any_of: ["8 U.S.C. 1152(a)(2)"]}
+  # After the visa
+  - {q: "conditional residence for a spouse married less than two years", any_of: ["8 U.S.C. 1186a(a)(1)"]}
+  - {q: "removing conditions on residence, joint petition in the 90 days before the second anniversary", any_of: ["8 CFR 216.4(a)(1)", "8 U.S.C. 1186a(d)(2)", "8 U.S.C. 1186a(c)(1)"]}
+
+# The library cannot answer these (other areas of law, or immigration law it does not hold).
+# Not used: K-1 fiance(e) and "naturalization" questions, because the library does hold the K visa
+# definition (INA 101(a)(15)(K)) and the definition of naturalization (INA 101(a)(23)).
+not_in_library:
+  - {q: "H-1B cap lottery registration", none: true}
+  - {q: "asylum one-year filing deadline", none: true}
+  - {q: "naturalization English and civics exam passing score", none: true}
+  - {q: "DACA renewal", none: true}
+  - {q: "removal defense cancellation of removal for nonpermanent residents", none: true}
+  - {q: "Temporary Protected Status designation for Venezuela", none: true}
+  - {q: "patent infringement damages", none: true}
+  - {q: "child custody after divorce in Texas", none: true}
+  - {q: "chocolate cake recipe", none: true}

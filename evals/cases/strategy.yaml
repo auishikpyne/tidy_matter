@@ -1,0 +1,120 @@
+# Agent 2 eval: verified facts in, expected rule outcomes and path out.
+# `base: clean` starts from the clean F2A case below; `facts` overrides or adds; `drop` removes facts.
+# `expect` lists only the rules that matter for that case (others are not scored).
+
+clean:
+  petitioner.immigration_status: permanent_resident
+  marriage.date: "2023-03-12"
+  marriage.country: Bangladesh
+  marriage.legally_registered: "yes"
+  marriage.certificate_available: "yes"
+  petitioner.had_prior_marriage: "no"
+  beneficiary.had_prior_marriage: "no"
+  beneficiary.us_immigration_issues: "no"
+  petitioner.criminal_history: "no"
+  beneficiary.criminal_history: "no"
+  beneficiary.children_unmarried_under_21: 0
+  beneficiary.current_country: Bangladesh
+  case.i130_already_filed: "no"
+
+cases:
+  - id: clean_f2a
+    base: clean
+    path: f2a_consular
+    expect: {petitioner_has_green_card: met, marriage_certificate: met, earlier_marriages_ended: does_not_apply,
+             five_year_rule: does_not_apply, consular_processing: met, file_i130: met}
+
+  - id: petitioner_is_citizen
+    base: clean
+    facts: {petitioner.immigration_status: us_citizen}
+    path: not_eligible
+    expect: {petitioner_has_green_card: not_met}
+
+  - id: petitioner_other_visa
+    base: clean
+    facts: {petitioner.immigration_status: other}
+    path: not_eligible
+    expect: {petitioner_has_green_card: not_met}
+
+  - id: status_unknown
+    base: clean
+    facts: {petitioner.immigration_status: unknown}
+    path: need_more_info
+    expect: {petitioner_has_green_card: unknown}
+
+  - id: earlier_marriage_still_going
+    base: clean
+    facts: {petitioner.had_prior_marriage: "yes", petitioner.prior_marriage_ended_how: not_ended,
+            petitioner.lpr_through_prior_marriage: "no"}
+    path: not_eligible
+    expect: {earlier_marriages_ended: not_met, five_year_rule: does_not_apply}
+
+  - id: both_divorced_before
+    base: clean
+    facts: {petitioner.had_prior_marriage: "yes", petitioner.prior_marriage_ended_how: divorce,
+            petitioner.lpr_through_prior_marriage: "no",
+            beneficiary.had_prior_marriage: "yes", beneficiary.prior_marriage_ended_how: death}
+    path: f2a_consular
+    expect: {earlier_marriages_ended: met, five_year_rule: does_not_apply}
+    documents: ["petitioner: Proof that any earlier marriage ended", "beneficiary: Proof that any earlier marriage ended"]
+
+  - id: green_card_through_earlier_marriage
+    base: clean
+    facts: {petitioner.had_prior_marriage: "yes", petitioner.prior_marriage_ended_how: divorce,
+            petitioner.lpr_through_prior_marriage: "yes"}
+    path: f2a_consular
+    to_check: [five_year_rule]
+    expect: {five_year_rule: review, earlier_marriages_ended: met}
+
+  - id: how_earlier_marriage_ended_missing
+    base: clean
+    facts: {beneficiary.had_prior_marriage: "yes"}
+    path: need_more_info
+    expect: {earlier_marriages_ended: unknown}
+
+  - id: religious_ceremony_only
+    base: clean
+    facts: {marriage.legally_registered: "no", marriage.certificate_available: "no"}
+    path: f2a_consular
+    to_check: [marriage_certificate]
+    expect: {marriage_certificate: review}
+
+  - id: marriage_date_missing
+    base: clean
+    drop: [marriage.date]
+    path: need_more_info
+    expect: {marriage_certificate: unknown}
+
+  - id: past_overstay_and_petitioner_arrest
+    base: clean
+    facts: {beneficiary.us_immigration_issues: "yes", petitioner.criminal_history: "yes"}
+    path: f2a_consular
+    to_check: [petitioner_offense_against_minor, beneficiary_history]
+    expect: {beneficiary_history: review, petitioner_offense_against_minor: review}
+
+  - id: two_children
+    base: clean
+    facts: {beneficiary.children_unmarried_under_21: 2, children.will_immigrate: "yes"}
+    path: f2a_consular
+    expect: {children_included: met}
+    documents: ["beneficiary: Birth certificate of each child under 21"]
+
+  - id: spouse_visiting_us
+    base: clean
+    facts: {beneficiary.current_country: United States}
+    path: f2a_consular
+    to_check: [consular_processing]
+    expect: {consular_processing: review}
+
+  - id: i130_already_filed
+    base: clean
+    facts: {case.i130_already_filed: "yes", case.i130_receipt_number: IOE0912345678}
+    path: f2a_consular
+    to_check: [file_i130]
+    expect: {file_i130: review}
+
+  - id: almost_nothing_known
+    facts: {petitioner.immigration_status: permanent_resident}
+    path: need_more_info
+    expect: {petitioner_has_green_card: met, marriage_certificate: unknown, earlier_marriages_ended: unknown,
+             consular_processing: unknown}

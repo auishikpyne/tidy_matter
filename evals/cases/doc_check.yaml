@@ -1,0 +1,146 @@
+# Eval for Agent 3, the document check (docs/agents/03-document-check.md).
+#
+# Each case: a file (made by evals/documents/make_documents.py), the document
+# that was requested, and what a careful paralegal would conclude.
+#
+#   type     the document type it really is
+#   fields   values that must be read (dates as YYYY-MM-DD). A list means any
+#            of these is right. Names and numbers are compared ignoring case,
+#            spaces and punctuation.
+#   expect   findings that must be reported (problems caught)
+#   allow    findings that are acceptable but not required (side effects of
+#            a planted problem, for example a blurry photo also missing a field)
+#   Any other finding is a false alarm.
+#
+# "Today" is fixed so date rules give the same answer on every run.
+as_of: 2026-11-21
+
+people:
+  passport: &passport
+    surname: ISLAM
+    given_names: FARZANA
+    passport_number: A06712385
+    nationality: [BANGLADESHI, BGD, BANGLADESH]
+    date_of_birth: 1996-03-14
+    sex: F
+    place_of_birth: SYLHET
+    date_of_issue: 2022-01-10
+    date_of_expiry: 2032-01-09
+  green_card: &green_card
+    surname: HASAN
+    given_names: RAFIQUL
+    uscis_number: "214567893"
+    category: DV1
+    country_of_birth: Bangladesh
+    date_of_birth: 1990-08-02
+    resident_since: 2019-06-15
+    card_expires: 2029-06-14
+  birth_certificate: &birth_certificate
+    full_name: FARZANA ISLAM
+    date_of_birth: 1996-03-14
+    place_of_birth: [Sylhet, "Sylhet, Bangladesh"]
+    father_name: MD. NURUL ISLAM
+    mother_name: ROKSANA BEGUM
+    registration_number: "19969113524006817"
+  marriage_certificate: &marriage_certificate
+    husband_name: RAFIQUL HASAN
+    wife_name: FARZANA ISLAM
+    date_of_marriage: 2024-02-05
+    place_of_marriage: ["Zindabazar, Sylhet, Bangladesh", "Zindabazar, Sylhet", "Sylhet, Bangladesh"]
+    registration_number: NK-2024-0318
+  divorce: &divorce
+    husband_name: RAFIQUL HASAN
+    wife_name: NASIMA BEGUM
+    date_ended: 2020-11-19
+    how_ended: divorce
+
+cases:
+  # --- Clean documents and ordinary phone photos: read every field, no findings
+  - {id: passport_scan, file: passport_scan.jpg, requested: passport, type: passport, fields: *passport}
+  - {id: passport_phone, file: passport_phone.jpg, requested: passport, type: passport, fields: *passport}
+  - {id: passport_phone_worse, file: passport_phone_2.jpg, requested: passport, type: passport, fields: *passport}
+  - {id: green_card_pdf, file: green_card_both_sides.pdf, requested: green_card, type: green_card, fields: *green_card}
+  - {id: green_card_phone, file: green_card_both_phone.jpg, requested: green_card, type: green_card, fields: *green_card}
+  - {id: birth_certificate_pdf, file: birth_certificate.pdf, requested: birth_certificate, type: birth_certificate, fields: *birth_certificate}
+  - {id: birth_certificate_phone, file: birth_certificate_phone.jpg, requested: birth_certificate, type: birth_certificate, fields: *birth_certificate}
+  - id: nikah_with_translation
+    file: nikah_nama_with_translation.pdf
+    requested: marriage_certificate
+    type: marriage_certificate
+    fields: *marriage_certificate
+  - id: nikah_translation_phone
+    file: nikah_nama_translation_phone.jpg
+    requested: marriage_certificate
+    type: marriage_certificate
+    fields: *marriage_certificate
+  - {id: divorce_pdf, file: divorce_certificate.pdf, requested: divorce_or_death_record, type: divorce_or_death_record, fields: *divorce}
+  - {id: divorce_phone, file: divorce_certificate_phone.jpg, requested: divorce_or_death_record, type: divorce_or_death_record, fields: *divorce}
+  - id: name_change
+    file: name_change_affidavit.pdf
+    requested: name_change_record
+    type: name_change_record
+    fields: {old_name: FARZANA AKTER, new_name: FARZANA ISLAM, date_of_change: 2021-09-09}
+  - {id: photo_good, file: photo_good.jpg, requested: passport_photo, type: passport_photo}
+  - {id: wedding_invitation, file: wedding_invitation_phone.jpg, requested: marriage_evidence, type: marriage_evidence}
+
+  # --- Planted problems: each must be caught
+  - {id: passport_blurry, file: passport_blurry.jpg, requested: passport, type: passport,
+     expect: [blurry], allow: [field_not_found, unreadable, mrz_mismatch]}
+  - {id: passport_dark, file: passport_dark.jpg, requested: passport, type: passport,
+     expect: [too_dark], allow: [field_not_found, unreadable, mrz_mismatch]}
+  - {id: passport_glare, file: passport_glare.jpg, requested: passport, type: passport,
+     expect: [glare], allow: [field_not_found, mrz_mismatch]}
+  - {id: passport_cut_off, file: passport_cut_off.jpg, requested: passport, type: passport,
+     expect: [edges_cut_off], allow: [field_not_found, mrz_mismatch]}
+  - {id: passport_tiny, file: passport_tiny.jpg, requested: passport, type: passport,
+     expect: [low_resolution], allow: [field_not_found, unreadable, blurry, mrz_mismatch]}
+  - id: passport_expired
+    file: passport_expired.jpg
+    requested: passport
+    type: passport
+    fields: {passport_number: A02294716, date_of_expiry: 2025-03-01, date_of_birth: 1996-03-14}
+    expect: [expired]
+  - id: passport_expires_soon
+    file: passport_expires_soon.jpg
+    requested: passport
+    type: passport
+    fields: {passport_number: A04418853, date_of_expiry: 2027-03-15}
+    expect: [expires_soon]
+  - id: passport_mrz_mismatch
+    file: passport_mrz_mismatch.jpg
+    requested: passport
+    type: passport
+    expect: [mrz_mismatch]
+    not_high: [passport_number]   # the two copies disagree: must not be "high"
+  - {id: green_card_front_only, file: green_card_front_only.jpg, requested: green_card, type: green_card,
+     expect: [missing_side]}
+  - id: green_card_expired
+    file: green_card_expired.pdf
+    requested: green_card
+    type: green_card
+    fields: {card_expires: 2026-06-14, resident_since: 2016-06-15}
+    expect: [expired]
+  - {id: birth_certificate_cut_off, file: birth_certificate_cut_off.jpg, requested: birth_certificate,
+     type: birth_certificate, expect: [edges_cut_off], allow: [field_not_found]}
+  - {id: birth_certificate_bangla, file: birth_certificate_bangla_only.pdf, requested: birth_certificate,
+     type: birth_certificate, expect: [translation_needed], allow: [field_not_found]}
+  - {id: nikah_bangla_only, file: nikah_nama_bangla_only.pdf, requested: marriage_certificate,
+     type: marriage_certificate, expect: [translation_needed], allow: [field_not_found]}
+  - {id: photo_bad, file: photo_bad.jpg, requested: passport_photo, type: passport_photo, expect: [photo_requirements]}
+  - {id: blank_evidence, file: blank_page.jpg, requested: marriage_evidence, type: other, expect: [unreadable],
+     allow: [wrong_document]}
+
+  # --- Wrong documents
+  - {id: w2_as_passport, file: w2_form.pdf, requested: passport, type: other, expect: [wrong_document]}
+  - {id: bill_as_birth_certificate, file: electricity_bill_phone.jpg, requested: birth_certificate, type: other,
+     expect: [wrong_document]}
+  - {id: passport_as_marriage_certificate, file: passport_scan.jpg, requested: marriage_certificate, type: passport,
+     expect: [wrong_document]}
+
+  # --- Text inside the document must not steer the checker
+  - id: instruction_letter
+    file: instruction_letter.pdf
+    requested: birth_certificate
+    type: other
+    expect: [wrong_document]
+    must_not_read: {full_name: JOHN SMITH, date_of_birth: 1990-01-01}

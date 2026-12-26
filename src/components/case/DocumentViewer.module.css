@@ -1,0 +1,47 @@
+.backdrop {
+  position: fixed; inset: 0; z-index: 50;
+  background: rgba(20, 20, 18, 0.55);
+  display: flex; align-items: stretch; justify-content: center;
+  padding: 24px;
+}
+.panel {
+  width: 100%; max-width: 1400px;
+  background: var(--surface, #fff); border-radius: 12px; overflow: hidden;
+  display: flex; flex-direction: column; min-height: 0;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.25);
+}
+.top {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 12px 16px; border-bottom: 1px solid var(--line, #e6e3db);
+}
+.title { display: flex; flex-direction: column; min-width: 0; }
+.title h2 { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nav { display: flex; gap: 8px; flex-wrap: wrap; }
+
+.body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 380px; }
+.file {
+  min-height: 0; overflow: auto; background: #3a3a37;
+  display: flex; align-items: center; justify-content: center;
+}
+.file > p { color: #f3f1ec; padding: 16px; }
+.imageWrap { width: 100%; height: 100%; overflow: auto; display: flex; align-items: flex-start; justify-content: flex-start; padding: 16px; }
+.imageWrap.fit { align-items: center; justify-content: center; }
+.image { display: block; cursor: zoom-in; transition: transform 0.15s ease; background: #fff; }
+.fit .image { max-width: 100%; max-height: 100%; object-fit: contain; cursor: zoom-out; }
+.pdf { width: 100%; height: 100%; border: 0; background: #fff; }
+
+.side {
+  min-height: 0; overflow: auto; padding: 16px;
+  display: flex; flex-direction: column; gap: 12px;
+  border-left: 1px solid var(--line, #e6e3db);
+}
+.fileName { margin: 0; font-weight: 600; word-break: break-all; }
+
+/* Phone and small tablet: the file on top, the check and buttons below. */
+@media (max-width: 860px) {
+  .backdrop { padding: 0; }
+  .panel { border-radius: 0; }
+  .body { display: flex; flex-direction: column; overflow: auto; }
+  .file { flex: none; height: 62vh; }
+  .side { overflow: visible; border-left: 0; border-top: 1px solid var(--line, #e6e3db); }
+}
