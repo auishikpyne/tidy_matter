@@ -15,6 +15,7 @@ import zipfile
 from pathlib import Path
 
 import httpx
+import pymupdf
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(__file__))
@@ -29,7 +30,16 @@ from llm_gateway import LLMError  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 LIBRARY = ROOT / "backend/verdikt/research/research_library.json"
-SAMPLE_PDF = ROOT / "bangladesh_consular_test_documents/04_bangladesh_marriage_certificate.pdf"
+
+
+def pdf(text: str) -> bytes:
+    """A minimal real PDF: one page with this text."""
+    doc = pymupdf.open()
+    doc.new_page().insert_text((72, 72), text)
+    return doc.tobytes()
+
+
+SAMPLE_PDF = pdf("Sample certificate. Office of the marriage registrar, Dhaka South.")
 
 
 def docx(*paragraphs: str) -> bytes:
@@ -276,7 +286,7 @@ class ResearchTests(DocumentFlowTests):
         self.assertEqual(self.add("copy.txt", text.encode()).status_code, 409)
 
     def research_11_pdf_and_word_are_read_with_page_and_paragraph_citations(self):
-        res = self.add("certificate.pdf", SAMPLE_PDF.read_bytes())
+        res = self.add("certificate.pdf", SAMPLE_PDF)
         self.assertEqual(res.status_code, 200, res.text)
         self.assertEqual(res.json()["added"]["pages_without_text"], [])
         hit = self.search("marriage registrar Dhaka South")["results"]
@@ -284,7 +294,7 @@ class ResearchTests(DocumentFlowTests):
         self.assertEqual((pdf["citation"], pdf["page"]), ("certificate.pdf, page 1", 1))
         link = self.call("paralegal", "GET", f"/api/v2/research/documents/{pdf['source']['id']}/link")
         self.assertEqual(link.status_code, 200, link.text)
-        self.assertEqual(httpx.get(link.json()["url"], timeout=20).content, SAMPLE_PDF.read_bytes())   # the original
+        self.assertEqual(httpx.get(link.json()["url"], timeout=20).content, SAMPLE_PDF)   # the original
         self.assertEqual(self.call("other_firm", "GET", f"/api/v2/research/documents/{pdf['source']['id']}/link").status_code, 404)
 
         res = self.add("guide.docx", docx("Zentrova filing guide.", "Second zentrova paragraph."))

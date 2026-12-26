@@ -1,292 +1,292 @@
 1
-00:00:00,250 --> 00:00:03,482
+00:00:00,250 --> 00:00:03,870
 Immigration law firms lose hours on every family case:
 
 2
-00:00:03,482 --> 00:00:06,479
+00:00:03,870 --> 00:00:06,035
 retyping client answers into government forms,
 
 3
-00:00:06,479 --> 00:00:07,704
+00:00:06,035 --> 00:00:07,429
 chasing documents,
 
 4
-00:00:07,704 --> 00:00:10,588
+00:00:07,429 --> 00:00:10,449
 and finding mistakes when it's already late.
 
 5
-00:00:10,588 --> 00:00:12,950
-I'm building Verdikt to fix that.
+00:00:10,449 --> 00:00:12,630
+I'm building Tidy Matter to fix that.
 
 6
-00:00:13,400 --> 00:00:17,035
+00:00:13,250 --> 00:00:16,025
 Most AI legal tools try to do the lawyer's job.
 
 7
-00:00:17,035 --> 00:00:18,815
-Verdikt takes a different path.
+00:00:16,025 --> 00:00:19,261
+Tidy Matter takes a different path.
 
 8
-00:00:18,815 --> 00:00:20,883
+00:00:19,261 --> 00:00:21,043
 AI prepares the case,
 
 9
-00:00:20,883 --> 00:00:23,893
+00:00:21,043 --> 00:00:24,262
 plain code makes every decision that must be exact,
 
 10
-00:00:23,893 --> 00:00:26,688
+00:00:24,262 --> 00:00:26,564
 and the lawyer approves each step.
 
 11
-00:00:26,688 --> 00:00:29,140
+00:00:26,564 --> 00:00:29,070
 Here's one case, start to finish.
 
 12
-00:00:29,590 --> 00:00:31,859
+00:00:29,520 --> 00:00:31,789
 The lawyer opens a case for a green
 
 13
-00:00:31,859 --> 00:00:33,954
+00:00:31,789 --> 00:00:33,884
 card holder and his wife abroad,
 
 14
-00:00:33,954 --> 00:00:35,958
+00:00:33,884 --> 00:00:35,888
 and invites them both.
 
 15
-00:00:35,958 --> 00:00:38,770
+00:00:35,888 --> 00:00:38,700
 They just get a sign-in link by email.
 
 16
-00:00:40,590 --> 00:00:44,413
+00:00:40,520 --> 00:00:44,343
 The client answers a short interview in plain words,
 
 17
-00:00:44,413 --> 00:00:46,714
+00:00:44,343 --> 00:00:46,644
 the way they'd talk to a paralegal.
 
 18
-00:00:46,714 --> 00:00:49,580
+00:00:46,644 --> 00:00:49,510
 The AI turns each answer into a structured
 
 19
-00:00:49,580 --> 00:00:52,071
+00:00:49,510 --> 00:00:52,001
 fact and records where it came from.
 
 20
-00:00:52,071 --> 00:00:55,050
+00:00:52,001 --> 00:00:54,980
 If an answer is unclear, it asks again.
 
 21
-00:00:57,590 --> 00:00:59,646
+00:00:59,620 --> 00:01:01,676
 Nothing the AI produces is trusted
 
 22
-00:00:59,646 --> 00:01:01,583
+00:01:01,676 --> 00:01:03,613
 until the lawyer checks it.
 
 23
-00:01:01,583 --> 00:01:04,210
+00:01:03,613 --> 00:01:06,240
 Each fact is marked correct or wrong.
 
 24
-00:01:09,290 --> 00:01:12,602
+00:01:11,420 --> 00:01:14,732
 Eligibility is decided by rules written in code,
 
 25
-00:01:12,602 --> 00:01:14,087
+00:01:14,732 --> 00:01:16,217
 not by the AI,
 
 26
-00:01:14,087 --> 00:01:17,364
+00:01:16,217 --> 00:01:19,494
 so the same facts always give the same answer.
 
 27
-00:01:17,364 --> 00:01:19,265
+00:01:19,494 --> 00:01:21,395
 Every reason quotes the exact law,
 
 28
-00:01:19,265 --> 00:01:22,864
+00:01:21,395 --> 00:01:24,994
 copied from the official source and fingerprinted,
 
 29
-00:01:22,864 --> 00:01:25,298
+00:01:24,994 --> 00:01:27,428
 so a changed quote can never be shown.
 
 30
-00:01:25,298 --> 00:01:27,590
+00:01:27,428 --> 00:01:29,720
 The lawyer reviews it and accepts.
 
 31
-00:01:31,290 --> 00:01:34,430
+00:01:33,420 --> 00:01:36,560
 The strategy decides which documents are needed,
 
 32
-00:01:34,430 --> 00:01:37,990
+00:01:36,560 --> 00:01:40,120
 and each request carries the law that asks for it.
 
 33
-00:01:43,890 --> 00:01:45,634
+00:01:46,420 --> 00:01:48,164
 When the client uploads,
 
 34
-00:01:45,634 --> 00:01:48,240
+00:01:48,164 --> 00:01:50,770
 every file is checked within seconds.
 
 35
-00:01:48,240 --> 00:01:51,441
+00:01:50,770 --> 00:01:53,971
 This birth certificate is cut off at the bottom,
 
 36
-00:01:51,441 --> 00:01:54,362
+00:01:53,971 --> 00:01:56,892
 so the client knows now and replaces it,
 
 37
-00:01:54,362 --> 00:01:57,070
+00:01:56,892 --> 00:01:59,600
 instead of hearing about it weeks later.
 
 38
-00:02:04,390 --> 00:02:06,778
+00:02:07,120 --> 00:02:09,508
 The lawyer reviews each document.
 
 39
-00:02:06,778 --> 00:02:10,119
+00:02:09,508 --> 00:02:12,849
 Then code compares the same detail everywhere it appears:
 
 40
-00:02:10,119 --> 00:02:12,369
+00:02:12,849 --> 00:02:15,099
 names, dates of birth, the passport number,
 
 41
-00:02:12,369 --> 00:02:13,920
+00:02:15,099 --> 00:02:16,650
 the marriage date.
 
 42
-00:02:13,920 --> 00:02:16,690
+00:02:16,650 --> 00:02:19,420
 Any difference has to be looked at before filing.
 
 43
-00:02:22,390 --> 00:02:23,463
+00:02:25,120 --> 00:02:26,193
 Addresses,
 
 44
-00:02:23,463 --> 00:02:26,558
+00:02:26,193 --> 00:02:29,288
 work history and parents come from a short
 
 45
-00:02:26,558 --> 00:02:29,012
+00:02:29,288 --> 00:02:31,742
 guided form that's written for clients,
 
 46
-00:02:29,012 --> 00:02:30,450
+00:02:31,742 --> 00:02:33,180
 not for lawyers.
 
 47
-00:02:35,090 --> 00:02:37,063
-Verdikt fills the I-130 and
+00:02:37,820 --> 00:02:40,306
+Tidy Matter fills the I-130 and
 
 48
-00:02:37,063 --> 00:02:39,291
+00:02:40,306 --> 00:02:42,501
 I-130A from checked facts only.
 
 49
-00:02:39,291 --> 00:02:43,804
+00:02:42,501 --> 00:02:46,075
 Every answer shows where it came from: the interview,
 
 50
-00:02:43,804 --> 00:02:46,323
+00:02:46,075 --> 00:02:48,360
 a document or the client's form.
 
 51
-00:02:46,323 --> 00:02:50,030
+00:02:48,360 --> 00:02:51,560
 The lawyer confirms them, part by part.
 
 52
-00:02:52,090 --> 00:02:54,128
+00:02:54,820 --> 00:02:57,253
 A final checklist, in code.
 
 53
-00:02:54,128 --> 00:02:56,988
+00:02:57,253 --> 00:02:59,779
 Approval is tied to the exact package,
 
 54
-00:02:56,988 --> 00:02:59,470
+00:02:59,779 --> 00:03:02,481
 so any later change cancels it.
 
 55
-00:02:59,470 --> 00:03:01,282
-Verdikt never files anything;
+00:03:02,481 --> 00:03:04,683
+Tidy Matter never files anything;
 
 56
-00:03:01,282 --> 00:03:04,470
+00:03:04,683 --> 00:03:07,760
 the lawyer downloads the forms and files them.
 
 57
-00:03:09,090 --> 00:03:13,361
+00:03:11,820 --> 00:03:15,589
 Lawyers can also search the law directly: the exact text,
 
 58
-00:03:13,361 --> 00:03:16,636
+00:03:15,589 --> 00:03:18,031
 the exact citation and the official link.
 
 59
-00:03:16,636 --> 00:03:18,458
+00:03:18,031 --> 00:03:20,838
 If no source answers the question,
 
 60
-00:03:18,458 --> 00:03:21,390
-Verdikt says so instead of guessing.
+00:03:20,838 --> 00:03:23,640
+Tidy Matter says so instead of guessing.
 
 61
-00:03:23,090 --> 00:03:24,436
+00:03:26,520 --> 00:03:27,866
 So what's different?
 
 62
-00:03:24,436 --> 00:03:27,622
+00:03:27,866 --> 00:03:31,052
 It's built for accuracy, not just speed.
 
 63
-00:03:27,622 --> 00:03:31,118
+00:03:31,052 --> 00:03:34,548
 Every fact has a source, every quote is verified,
 
 64
-00:03:31,118 --> 00:03:33,169
+00:03:34,548 --> 00:03:36,599
 every decision that matters is
 
 65
-00:03:33,169 --> 00:03:35,077
+00:03:36,599 --> 00:03:38,507
 made in code or by the lawyer,
 
 66
-00:03:35,077 --> 00:03:38,350
+00:03:38,507 --> 00:03:41,780
 and each AI agent is measured against a test set.
 
 67
-00:03:40,090 --> 00:03:43,048
+00:03:43,520 --> 00:03:46,712
 Next, I'm adding more family case types,
 
 68
-00:03:43,048 --> 00:03:45,872
+00:03:46,712 --> 00:03:49,703
 the USCIS Policy Manual to the research library,
 
 69
-00:03:45,872 --> 00:03:48,561
+00:03:49,703 --> 00:03:51,968
 lawyer-reviewed test sets,
 
 70
-00:03:48,561 --> 00:03:50,401
+00:03:51,968 --> 00:03:54,086
 and a feedback loop that learns from
 
 71
-00:03:50,401 --> 00:03:52,873
+00:03:54,086 --> 00:03:56,402
 every correction a lawyer makes.
 
 72
-00:03:52,873 --> 00:03:55,261
+00:03:56,402 --> 00:03:58,278
 Then pilots with real firms.
 
 73
-00:03:55,261 --> 00:03:57,670
-I'm Auishik, and this is Verdikt.
+00:03:58,278 --> 00:04:00,940
+I'm Auishik, and this is Tidy Matter.
 

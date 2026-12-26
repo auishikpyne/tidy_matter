@@ -2,11 +2,11 @@
 
 **Case preparation software for small U.S. immigration law firms.** The client answers questions and uploads papers. Tidy Matter checks them and prepares the government forms. The lawyer approves every step.
 
-[Watch the 4-minute demo](demo/verdikt_portfolio_final.mp4) · [How a case moves](#one-case-start-to-finish) · [How it's built](#how-its-built) · [Test results](#does-it-work) · [My portfolio](https://auishikpyne.github.io)
+[Watch the 4-minute demo](demo/tidy_matter_demo.mp4) · [How a case moves](#one-case-start-to-finish) · [How it's built](#how-its-built) · [Test results](#does-it-work) · [My portfolio](https://auishikpyne.github.io)
 
 ![The Tidy Matter home page](docs/images/home.png)
 
-> The project was called Verdikt until December 2026. You'll still hear that name in the video and see it in some folder names.
+> The project was called Verdikt until December 2026. You'll still see that name in some folder names.
 
 ## The problem
 
