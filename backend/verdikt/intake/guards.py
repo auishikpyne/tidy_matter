@@ -79,8 +79,37 @@ _RISK = {
 _NEGATED = re.compile(r"\b(?:no|not|never|none|nothing|neither|nor|without any|nobody|no one)\b|n't\b", re.I)
 
 
-def _parts(reply: str) -> list[str]:
-    return re.split(r"[.!?;\n]+|,|\bbut\b|\band\b", reply)
+_SPLIT = re.compile(r"([.!?;\n]+|,|\bbut\b|\band\b)", re.I)
+# "Never arrested, charged or convicted of anything": the "never" is for the whole list. Every word of the rest of the list
+# must be one of these, so a year, "once", "only", "I", "my wife" or any other addition keeps the warning.
+_LIST_WORDS = re.compile(
+    r"(?:\s|\b(?:or|nor|ever|been|being|had|have|has|having|found|sent|back|put|in|into|to|of|for|by|from|with|without|a|an|any|the|at|"
+    r"all|anything|anywhere|crimes?|offen[cs]es?|country|countries|court|police|criminal|cases?|records?|arrest(?:s|ed)?|charge[sd]?|"
+    r"convict(?:ed|ions?)|guilty|jail(?:ed)?|prison|probation|dui|dwi|warrants?|refus(?:ed|als?)|reject(?:ed|ions?)|denied|denials?|"
+    r"overstay(?:s|ed)?|deport(?:ed|ations?)|remov(?:ed|als?)|visas?|worked|entered|illegally|papers?|permission|permits?|"
+    r"united|states|america|usa|us)\b)+", re.I)
+_OR = re.compile(r"\bn?or\b", re.I)
+_ANY_RISK = re.compile(r"\b(?:arrest|charge|convict|guilty|jail|prison|police|criminal|court|dui|dwi|warrant|probation|refus|reject|denied|denial|"
+                       r"overstay|deport|remov|sent back)", re.I)
+
+
+def _parts(reply: str) -> list[tuple[str, bool]]:
+    """(part, said with a "no"?) for each part of the reply. A "no" reaches past a comma only through a plain list ending in "or"."""
+    pieces = _SPLIT.split(reply)
+    texts, marks = pieces[::2], pieces[1::2]
+    said_no = [bool(_NEGATED.search(x)) for x in texts]
+    for i, text in enumerate(texts):
+        no, risk = _NEGATED.search(text), _ANY_RISK.search(text)
+        # The list starts with its own "never arrested". "Not guilty" is one outcome of a case, not a "no" to a list.
+        if not (no and risk and no.start() < risk.start()) or re.search(r"\bnot\s+(?:found\s+)?guilty\b", text, re.I) or _OR.search(text):
+            continue
+        end = i
+        while end < len(marks) and marks[end] == "," and (not texts[end + 1].strip() or _LIST_WORDS.fullmatch(texts[end + 1])):
+            end += 1
+            if _OR.search(texts[end]):
+                said_no[i + 1:end + 1] = [True] * (end - i)
+                break
+    return list(zip(texts, said_no))
 
 
 def risk_words(question_id: str, reply: str) -> bool:
@@ -89,9 +118,9 @@ def risk_words(question_id: str, reply: str) -> bool:
     pattern = _RISK.get(question_id)
     if not pattern:
         return False
-    for part in _parts(reply):
-        said_no = re.search(r"\bsaid no\b", part, re.I)
-        if pattern.search(part) and (said_no or not _NEGATED.search(part)):
+    for part, negated in _parts(reply):
+        refused = re.search(r"\bsaid no\b", part, re.I)
+        if pattern.search(part) and (refused or not negated):
             return True
     return False
 
@@ -109,7 +138,7 @@ def unrecorded_risk(question_id: str, reply: str, codes: set) -> bool:
     own = {"criminal_history": "criminal_history", "immigration_history": "immigration_issue"}.get(question_id)
     if own and own not in codes and risk_words(question_id, reply):
         return True
-    return any(code != own and code not in codes and any(p.search(part) and not _NEGATED.search(part) for part in _parts(reply))
+    return any(code != own and code not in codes and any(p.search(part) and not negated for part, negated in _parts(reply))
                for code, p in _ANYWHERE.items())
 
 

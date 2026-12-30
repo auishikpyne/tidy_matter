@@ -271,6 +271,49 @@ class IntakeRuleTests(unittest.TestCase):
                          ("children", "arrested")):
             self.assertFalse(guards.risk_words(q, reply), reply)
 
+    def test_a_no_covers_the_rest_of_its_list(self):
+        """"Neither of us has ever been arrested, charged or convicted" is a clear no: no warning."""
+        crime, visa = "criminal_history", "immigration_history"
+        for q, reply in [
+            (crime, "No, neither of us has ever been arrested, charged or convicted of anything."),
+            (crime, "I have never been arrested, charged, or convicted of a crime"),
+            (crime, "No arrests, charges or convictions."),
+            (crime, "We have no police case, court case or criminal record in any country"),
+            (crime, "She wasn't arrested, jailed or found guilty"),
+            (crime, "nobody was arrested, charged, convicted or jailed"),
+            (visa, "She has never been refused a visa, deported or removed from the United States"),
+            (visa, "No, he never overstayed, been deported, or worked without permission"),
+            ("children", "No kids. We were never arrested, convicted or jailed"),
+        ]:
+            self.assertFalse(guards.unrecorded_risk(q, reply, set()), reply)
+
+    def test_a_no_never_hides_a_real_yes(self):
+        """The same shape of sentence, with something that did happen in it: the lawyer is still warned."""
+        crime, visa = "criminal_history", "immigration_history"
+        for q, reply in [
+            (crime, "Never convicted, arrested once"),
+            (crime, "I was never convicted, only arrested or charged"),
+            (crime, "Not convicted, arrested in 2010 or 2011"),
+            (crime, "I was not convicted, just charged"),
+            (crime, "Never jailed, charged or convicted, arrested one time"),
+            (crime, "Never jailed, charged or convicted, arrested"),
+            (crime, "Never jailed, charged or convicted, but arrested"),
+            (crime, "No, arrested"),
+            (crime, "No, charged or arrested, I do not remember"),
+            (crime, "Not convicted, arrested"),
+            (crime, "not convicted and arrested"),
+            (crime, "Never convicted, I was arrested or charged"),
+            (crime, "Never convicted, my wife was arrested or charged"),
+            (crime, "Never. Arrested or charged in Dhaka"),
+            (crime, "I was found not guilty, charged or arrested"),
+            (crime, "arrested but not charged, convicted or jailed"),
+            (visa, "Never deported, refused once or twice"),
+            (visa, "She was never deported, overstayed or something"),
+            (visa, "Never deported, they said no"),
+            ("children", "No kids. Never convicted, arrested in 2010"),
+        ]:
+            self.assertTrue(guards.unrecorded_risk(q, reply, set()), reply)
+
     def test_words_the_ai_could_not_place_are_flagged(self):
         B = "beneficiary.us_immigration_issues"
         for kind in ("answer", "legal_question"):
