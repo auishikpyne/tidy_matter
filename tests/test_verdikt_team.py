@@ -9,7 +9,7 @@ import unittest
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(__file__))
-from test_verdikt_documents import DocumentFlowTests  # noqa: E402
+from firm_case import FirmCase  # noqa: E402
 from test_verdikt_auth import real_token  # noqa: E402
 
 
@@ -18,8 +18,8 @@ def no_email():
     return mock.patch("verdikt.team_api.send_sign_in_link")
 
 
-class TeamTests(DocumentFlowTests):
-    """Reuses the document tests' firm (with an admin), case and client; runs only the team_* tests, in order."""
+class TeamTests(FirmCase):
+    """Uses the shared firm (with an admin), case and client; the tests run in order."""
 
     def team(self, who="admin"):
         res = self.call(who, "GET", "/api/v2/team")
@@ -32,7 +32,7 @@ class TeamTests(DocumentFlowTests):
     def invite(self, email, role="attorney", name="New Person", who="admin"):
         return self.call(who, "POST", "/api/v2/team/invite", json={"full_name": name, "email": email, "role": role})
 
-    def team_1_admin_invites_an_attorney_who_can_then_sign_in(self):
+    def test_1_admin_invites_an_attorney_who_can_then_sign_in(self):
         email = f"Lawyer.{self.tag}@TEST.local "
         res = self.invite(email, "attorney", "  Nadia   Karim ")
         self.assertEqual(res.status_code, 200, res.text)
@@ -48,7 +48,7 @@ class TeamTests(DocumentFlowTests):
         self.assertEqual(self.call("lawyer", "GET", f"/api/v2/cases/{self.case_id}").status_code, 200, "sees the firm's cases")
         self.assertTrue(self.member(clean)["signed_in"])
 
-    def team_2_only_an_admin_changes_who_has_access(self):
+    def test_2_only_an_admin_changes_who_has_access(self):
         t = self.team("lawyer")
         self.assertFalse(t["can_manage"])
         self.assertEqual(t["firm_name"], f"Docs Firm {self.tag}")
@@ -62,7 +62,7 @@ class TeamTests(DocumentFlowTests):
         self.assertNotIn(f"lawyer.{self.tag}@test.local",
                          [m["email"] for m in self.call("other_firm", "GET", "/api/v2/team").json()["members"]])
 
-    def team_3_wrong_emails_are_refused(self):
+    def test_3_wrong_emails_are_refused(self):
         self.assertEqual(self.invite("not-an-email").status_code, 422)
         self.assertEqual(self.invite(f"y.{self.tag}@test.local", role="owner").status_code, 422)
         self.assertEqual(self.call("admin", "POST", "/api/v2/team/invite",
@@ -77,7 +77,7 @@ class TeamTests(DocumentFlowTests):
         self.assertEqual(res.status_code, 409, "already on the team")
         self.assertEqual(self.call("client", "GET", "/api/v2/me").json()["kind"], "client", "the client is unchanged")
 
-    def team_4_send_the_sign_in_link_again(self):
+    def test_4_send_the_sign_in_link_again(self):
         email = f"lawyer.{self.tag}@test.local"
         with no_email() as sent:
             res = self.call("admin", "POST", f"/api/v2/team/{self.member(email)['user_id']}/send-link")
@@ -85,7 +85,7 @@ class TeamTests(DocumentFlowTests):
         sent.assert_called_once_with(email, "/firm/dashboard")
         self.assertEqual(self.call("admin", "POST", "/api/v2/team/not-an-id/send-link").status_code, 404)
 
-    def team_5_removed_member_loses_all_access_and_history_stays(self):
+    def test_5_removed_member_loses_all_access_and_history_stays(self):
         email = f"lawyer.{self.tag}@test.local"
         uid = self.member(email)["user_id"]
         res = self.call("admin", "POST", f"/api/v2/team/{uid}/remove")
@@ -98,7 +98,7 @@ class TeamTests(DocumentFlowTests):
         self.assertEqual(self.call("admin", "POST", f"/api/v2/team/{uid}/remove").status_code, 409, "already removed")
         self.assertEqual(self.call("admin", "POST", f"/api/v2/team/{uid}/send-link").status_code, 409, "no link without access")
 
-    def team_6_invite_again_gives_access_back_with_the_new_role(self):
+    def test_6_invite_again_gives_access_back_with_the_new_role(self):
         email = f"lawyer.{self.tag}@test.local"
         with no_email():
             res = self.invite(email, "paralegal", "Nadia Karim")
@@ -107,13 +107,13 @@ class TeamTests(DocumentFlowTests):
         self.assertEqual((m["active"], m["role"]), (True, "paralegal"))
         self.assertEqual(self.call("lawyer", "GET", "/api/v2/me").json()["staff_of"][0]["role"], "paralegal")
 
-    def team_7_an_admin_cannot_remove_themselves(self):
+    def test_7_an_admin_cannot_remove_themselves(self):
         me = next(m for m in self.team()["members"] if m["is_me"])
         res = self.call("admin", "POST", f"/api/v2/team/{me['user_id']}/remove")
         self.assertEqual(res.status_code, 409)
         self.assertTrue(next(m for m in self.team()["members"] if m["is_me"])["active"])
 
-    def team_8_a_new_admin_can_manage_too(self):
+    def test_8_a_new_admin_can_manage_too(self):
         email = f"admin2.{self.tag}@test.local"
         with no_email():
             self.assertEqual(self.invite(email, "admin", "Second Admin").status_code, 200)
@@ -129,6 +129,4 @@ class TeamTests(DocumentFlowTests):
 
 
 if __name__ == "__main__":
-    loader = unittest.TestLoader()
-    loader.testMethodPrefix = "team_"
-    unittest.main(testLoader=loader)
+    unittest.main()

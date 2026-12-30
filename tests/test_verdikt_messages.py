@@ -8,7 +8,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(__file__))
-from test_verdikt_documents import DocumentFlowTests  # noqa: E402
+from firm_case import FirmCase  # noqa: E402
 
 import jwt  # noqa: E402
 import psycopg  # noqa: E402
@@ -17,8 +17,8 @@ from verdikt.auth import CurrentUser  # noqa: E402
 from verdikt.db import service_tx, user_tx  # noqa: E402
 
 
-class MessageTests(DocumentFlowTests):
-    """Reuses the document tests' firm, case and client; runs only the msg_* tests below."""
+class MessageTests(FirmCase):
+    """Uses the shared firm, case and client."""
 
     def as_user(self, who):
         claims = jwt.decode(self.tokens[who], options={"verify_signature": False})
@@ -29,7 +29,7 @@ class MessageTests(DocumentFlowTests):
             return self.call("client", "GET", "/api/v2/me/messages")
         return self.call(who, "GET", f"/api/v2/cases/{self.case_id}/messages/{person or self.beneficiary}")
 
-    def msg_1_firm_asks_client_reads_and_replies(self):
+    def test_1_firm_asks_client_reads_and_replies(self):
         res = self.call("admin", "POST", f"/api/v2/cases/{self.case_id}/messages/{self.beneficiary}",
                         json={"body": "  Is your passport still valid for 6 months?  "})
         self.assertEqual(res.status_code, 201, res.text)
@@ -56,7 +56,7 @@ class MessageTests(DocumentFlowTests):
         people = {p["id"]: p for p in self.call("admin", "GET", f"/api/v2/cases/{self.case_id}").json()["people"]}
         self.assertEqual(people[self.beneficiary]["unread_messages"], 0, "opening it marks it read")
 
-    def msg_2_one_email_while_messages_wait_unread(self):
+    def test_2_one_email_while_messages_wait_unread(self):
         before = self.emails_to(self.client_email).count("New message from your law firm")
         for text in ("One more thing.", "And your marriage certificate, please."):
             self.assertEqual(self.call("admin", "POST", f"/api/v2/cases/{self.case_id}/messages/{self.beneficiary}",
@@ -64,7 +64,7 @@ class MessageTests(DocumentFlowTests):
         self.assertEqual(self.emails_to(self.client_email).count("New message from your law firm"), before + 1,
                          "two quick messages, one email")
 
-    def msg_3_empty_long_and_no_portal_are_refused(self):
+    def test_3_empty_long_and_no_portal_are_refused(self):
         url = f"/api/v2/cases/{self.case_id}/messages/{self.beneficiary}"
         self.assertEqual(self.call("admin", "POST", url, json={"body": "   "}).status_code, 422)
         self.assertEqual(self.call("admin", "POST", url, json={"body": "x" * 4001}).status_code, 422)
@@ -72,7 +72,7 @@ class MessageTests(DocumentFlowTests):
         res = self.call("admin", "POST", f"/api/v2/cases/{self.case_id}/messages/{self.petitioner}", json={"body": "Hello"})
         self.assertEqual(res.status_code, 409)
 
-    def msg_4_others_cannot_read_or_fake_messages(self):
+    def test_4_others_cannot_read_or_fake_messages(self):
         self.assertEqual(self.thread("other_firm").status_code, 404, "another firm")
         self.assertEqual(self.call("client", "GET", f"/api/v2/cases/{self.case_id}/messages/{self.beneficiary}").status_code,
                          403, "a client cannot use the firm's door")
@@ -88,7 +88,7 @@ class MessageTests(DocumentFlowTests):
             with user_tx(self.as_user("client")) as conn:
                 conn.execute("delete from verdikt.messages where person_id = %s", (self.beneficiary,))
 
-    def msg_5_messages_are_never_edited(self):
+    def test_5_messages_are_never_edited(self):
         with user_tx(self.as_user("admin")) as conn:
             with self.assertRaises(psycopg.errors.InsufficientPrivilege):
                 conn.execute("update verdikt.messages set body = 'changed' where person_id = %s", (self.beneficiary,))
@@ -99,6 +99,4 @@ class MessageTests(DocumentFlowTests):
 
 
 if __name__ == "__main__":
-    loader = unittest.TestLoader()
-    loader.testMethodPrefix = "msg_"
-    unittest.main(testLoader=loader)
+    unittest.main()

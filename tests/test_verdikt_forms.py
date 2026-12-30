@@ -10,7 +10,7 @@ import unittest
 import uuid
 
 sys.path.insert(0, os.path.dirname(__file__))
-from test_verdikt_documents import DocumentFlowTests  # noqa: E402
+from firm_case import FirmCase  # noqa: E402
 from strategy_helpers import confirm_strategy  # noqa: E402
 from create_firm import find_or_create_user  # noqa: E402
 from test_verdikt_auth import real_token  # noqa: E402
@@ -20,8 +20,8 @@ import pymupdf  # noqa: E402
 from verdikt.db import service_tx  # noqa: E402
 
 
-class FormTests(DocumentFlowTests):
-    """Reuses the document tests' firm and case; runs only the form_* tests below."""
+class FormTests(FirmCase):
+    """Uses the shared firm and case."""
 
     @classmethod
     def setUpClass(cls):
@@ -71,7 +71,7 @@ class FormTests(DocumentFlowTests):
     def answer(self, key, value, who="admin", **more):
         return self.call(who, "POST", f"/api/v2/cases/{self.case_id}/forms/i130/answers", json={"key": key, "value": value, **more})
 
-    def form_1_answers_come_from_accepted_documents_and_checked_answers(self):
+    def test_1_answers_come_from_accepted_documents_and_checked_answers(self):
         f = self.form()
         self.assertEqual((f["name"], f["edition"], f["not_ready"]), ("Form I-130", "04/01/24", None))
         fam = self.q(f, "petitioner.family_name")
@@ -82,7 +82,7 @@ class FormTests(DocumentFlowTests):
         self.assertEqual(self.q(f, "beneficiary.family_name")["state"], "missing", "a document not yet accepted is not used")
         self.assertEqual(self.q(f, "petitioner.given_name")["state"], "missing", "an unsure reading is not used")
 
-    def form_2_confirming_saves_where_it_came_from_and_keeps_the_strategy(self):
+    def test_2_confirming_saves_where_it_came_from_and_keeps_the_strategy(self):
         res = self.answer("petitioner.family_name", "ahmed")
         self.assertEqual(res.status_code, 200, res.text)
         fam = self.q(res.json(), "petitioner.family_name")
@@ -100,7 +100,7 @@ class FormTests(DocumentFlowTests):
         self.assertTrue(strategy["confirmed"])
         self.assertFalse(strategy["stale"], "form answers are not strategy facts")
 
-    def form_2b_keeping_an_answer_and_a_source_that_arrives_later(self):
+    def test_2b_keeping_an_answer_and_a_source_that_arrives_later(self):
         key = "petitioner.family_name"
         self.assertEqual(self.answer(key, "Ahmad", keep=True, seen=["SOMETHING ELSE"]).status_code, 409, "a source changed since")
         self.assertEqual(self.answer(key, "Ahmed", keep=True).status_code, 409, "keep is only for the answer shown")
@@ -117,7 +117,7 @@ class FormTests(DocumentFlowTests):
                          (self.case_id,))
         self.assertFalse(self.q(self.form(), key)["sources_differ"])
 
-    def form_2c_a_colleague_can_change_a_confirmed_answer(self):
+    def test_2c_a_colleague_can_change_a_confirmed_answer(self):
         """Found 2026-12-23: only the person who confirmed an answer could replace it."""
         email = f"colleague.{self.tag}@test.local"
         uid = find_or_create_user(email)
@@ -134,7 +134,7 @@ class FormTests(DocumentFlowTests):
                                 "and status = 'superseded'", (self.case_id, "form.i130.petitioner.family_name")).fetchall()
         self.assertIn(str(uid), {r["v"] for r in rows}, "the replaced answer still says who confirmed it")
 
-    def form_3_values_that_do_not_fit_are_refused(self):
+    def test_3_values_that_do_not_fit_are_refused(self):
         self.assertEqual(self.answer("petitioner.date_of_birth", "11 March 1988").status_code, 422)
         self.assertEqual(self.answer("petitioner.family_name", " ").status_code, 422, "a needed answer cannot be blank")
         for bad in ("W" * 40, "সাদিয়া", "Łukasz"):
@@ -145,7 +145,7 @@ class FormTests(DocumentFlowTests):
         self.assertEqual(self.answer("petitioner.date_of_birth", "03/11/1988").status_code, 200)
         self.assertEqual(self.answer("petitioner.sex", "M").status_code, 200)
 
-    def form_4_pdf_has_confirmed_answers_only(self):
+    def test_4_pdf_has_confirmed_answers_only(self):
         res = self.call("admin", "GET", f"/api/v2/cases/{self.case_id}/forms/i130/pdf")
         self.assertEqual(res.status_code, 200, res.text)
         self.assertEqual(res.headers["content-type"], "application/pdf")
@@ -161,7 +161,7 @@ class FormTests(DocumentFlowTests):
         self.assertNotIn(b["Pt2Line9_Male[0]"], (False, "Off"))
         self.assertFalse(b["Pt2Line18_DateOfMarriage[0]"], "a suggestion is not filled until confirmed")
 
-    def form_5_only_this_firm_can_see_or_change_it(self):
+    def test_5_only_this_firm_can_see_or_change_it(self):
         self.assertEqual(self.call("other_firm", "GET", f"/api/v2/cases/{self.case_id}/forms").status_code, 404)
         self.assertEqual(self.call("other_firm", "GET", f"/api/v2/cases/{self.case_id}/forms/i130/pdf").status_code, 404)
         self.assertEqual(self.call("client", "GET", f"/api/v2/cases/{self.case_id}/forms").status_code, 403)
@@ -170,6 +170,4 @@ class FormTests(DocumentFlowTests):
 
 
 if __name__ == "__main__":
-    loader = unittest.TestLoader()
-    loader.testMethodPrefix = "form_"
-    unittest.main(testLoader=loader)
+    unittest.main()

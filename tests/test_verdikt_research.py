@@ -19,7 +19,7 @@ import pymupdf
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(__file__))
-from test_verdikt_documents import DocumentFlowTests  # noqa: E402
+from firm_case import FirmCase  # noqa: E402
 from test_verdikt_auth import real_token  # noqa: E402
 from create_firm import find_or_create_user  # noqa: E402
 
@@ -53,8 +53,8 @@ def docx(*paragraphs: str) -> bytes:
     return buf.getvalue()
 
 
-class ResearchTests(DocumentFlowTests):
-    """Reuses the document tests' firm (admin), other firm and client; runs only the research_* tests, in order."""
+class ResearchTests(FirmCase):
+    """Uses the shared firm (admin), other firm and client; the tests run in order."""
 
     @classmethod
     def setUpClass(cls):
@@ -95,7 +95,7 @@ class ResearchTests(DocumentFlowTests):
         self.assertEqual(res.status_code, 200, res.text)
         return res.json()
 
-    def research_1_a_citation_finds_that_exact_passage(self):
+    def test_1_a_citation_finds_that_exact_passage(self):
         r = self.search("8 CFR 204.2(a)(2)")
         top = r["results"][0]
         self.assertEqual((top["citation"], top["found_by"]), ("8 CFR 204.2(a)(2)", ["citation"]))
@@ -106,18 +106,18 @@ class ResearchTests(DocumentFlowTests):
         for q in ("8 C.F.R. § 204.2(a)(2)", "204.2(a)(2)"):
             self.assertEqual(self.search(q)["results"][0]["citation"], "8 CFR 204.2(a)(2)", q)
 
-    def research_2_an_ina_citation_finds_the_us_code_passage(self):
+    def test_2_an_ina_citation_finds_the_us_code_passage(self):
         top = self.search("INA 212(a)(9)(B)")["results"][0]
         self.assertEqual((top["citation"], top["ina"]), ("8 U.S.C. 1182(a)(9)(B)", "INA 212(a)(9)(B)"))
         self.assertEqual(self.search("8 U.S.C. 1182(a)(9)(B)")["results"][0]["id"], top["id"])
 
-    def research_3_a_citation_not_in_the_library_is_not_replaced(self):
+    def test_3_a_citation_not_in_the_library_is_not_replaced(self):
         r = self.search("8 CFR 204.2(z)(9)")
         self.assertEqual(r["results"], [])
         self.assertEqual(r["citations_not_found"], ["8 CFR 204.2(z)(9)"])
         self.assertTrue(any(s["id"] == "usc-title8" for s in r["library"]))      # says what was searched
 
-    def research_4_no_source_found_rather_than_a_guess(self):
+    def test_4_no_source_found_rather_than_a_guess(self):
         for q in ("chocolate cake recipe", "H-1B cap lottery", "asylum one-year filing deadline",
                   "removal hearing notice to appear", "deferred action for childhood arrivals"):
             r = self.search(q)
@@ -142,7 +142,7 @@ class ResearchTests(DocumentFlowTests):
             return [{"number": n, "words": " ".join(p.split("\n", 1)[1].split()[:6])} for n, p in enumerate(shown, 1)]
         return mock.patch.object(choose, "ask", fake), prompts
 
-    def research_4b_only_passages_the_relevance_step_chose_are_shown(self):
+    def test_4b_only_passages_the_relevance_step_chose_are_shown(self):
         patch, prompts = self.with_ai(lambda p: [2, 999, "1", 2, True, -1])     # 999 was never sent; 2 twice
         with patch:
             r = self.search("marriage fraud bar")
@@ -157,7 +157,7 @@ class ResearchTests(DocumentFlowTests):
         self.assertEqual((r["results"], r["checked"]), ([], True), "nothing states the rule: no source found")
         self.assertTrue(r["library"])
 
-    def research_4d_a_passage_that_only_shares_a_word_is_taken_out_again(self):
+    def test_4d_a_passage_that_only_shares_a_word_is_taken_out_again(self):
         """Problem 9: "TN visa for Canadian engineers" showed a definition that only says "engineers"."""
         patch, prompts = self.with_ai(lambda p: [1, 2, 3], lambda p: [])
         with patch:
@@ -175,7 +175,7 @@ class ResearchTests(DocumentFlowTests):
         with patch:
             self.assertIs(self.search("marriage fraud bar")["checked"], False)
 
-    def research_4c_without_the_ai_the_page_is_told_and_a_citation_needs_no_ai(self):
+    def test_4c_without_the_ai_the_page_is_told_and_a_citation_needs_no_ai(self):
         self.assertIs(self.search("evidence of a bona fide marriage")["checked"], False)
         for bad in ("not json", '{"chosen": "all"}', '{}'):
             with mock.patch.object(choose, "ask", lambda *a, **k: bad):
@@ -185,7 +185,7 @@ class ResearchTests(DocumentFlowTests):
         self.assertIsNone(r["checked"])
         self.assertEqual(r["results"][0]["citation"], "8 CFR 204.2(a)(2)")
 
-    def research_5_words_and_meaning_find_the_rule(self):
+    def test_5_words_and_meaning_find_the_rule(self):
         cites = [x["citation"] for x in self.search("evidence of a bona fide marriage")["results"][:5]]
         self.assertIn("8 CFR 204.2(a)(1)(iii)(B)", cites)
         cites = [x["citation"] for x in self.search("proof the marriage is real")["results"][:5]]
@@ -194,7 +194,7 @@ class ResearchTests(DocumentFlowTests):
         for x in self.search("affidavit of support income")["results"]:
             self.assertIn((x["citation"], x["text"]), self.stored)     # several definitions share one citation
 
-    def research_6_a_passage_opens_with_its_context(self):
+    def test_6_a_passage_opens_with_its_context(self):
         pid = self.search("8 CFR 204.2(a)(1)(iii)(B)")["results"][0]["id"]
         res = self.call("admin", "GET", f"/api/v2/research/passages/{pid}")
         self.assertEqual(res.status_code, 200, res.text)
@@ -205,7 +205,7 @@ class ResearchTests(DocumentFlowTests):
         self.assertTrue(d["after"]["citation"].startswith("8 CFR 204.2(a)(1)(iii)(B)("))
         self.assertEqual(self.call("admin", "GET", "/api/v2/research/passages/999999999").status_code, 404)
 
-    def research_7_a_changed_passage_is_never_shown(self):
+    def test_7_a_changed_passage_is_never_shown(self):
         with service_tx() as conn:
             row = conn.execute("select id, text from verdikt.research_passages where citation = '8 CFR 204.2(a)(2)'").fetchone()
             conn.execute("update verdikt.research_passages set text = text || ' (changed)' where id = %s", (row["id"],))
@@ -217,7 +217,7 @@ class ResearchTests(DocumentFlowTests):
                 conn.execute("update verdikt.research_passages set text = %s where id = %s", (row["text"], row["id"]))
         self.assertEqual(len(self.search("8 CFR 204.2(a)(2)")["results"]), 1)
 
-    def research_7b_the_nearest_passages_are_really_the_nearest(self):
+    def test_7b_the_nearest_passages_are_really_the_nearest(self):
         """The database's approximate index returned 40 to 47 of the 60 nearest, whenever Postgres chose to use it."""
         with service_tx() as conn:
             every = conn.execute("select id, position, embedding::text as e from verdikt.research_passages"
@@ -235,13 +235,13 @@ class ResearchTests(DocumentFlowTests):
                 self.assertGreaterEqual(len(got), len(want), q)
                 self.assertTrue(np.allclose(close[:len(want)], want, atol=1e-5), q)
 
-    def research_8_staff_only(self):
+    def test_8_staff_only(self):
         self.assertEqual(self.call("client", "GET", "/api/v2/research/search", params={"q": "marriage"}).status_code, 403)
         self.assertEqual(self.call("client", "GET", "/api/v2/research/library").status_code, 403)
         # Staff of any firm read official law.
         self.assertTrue(self.search("INA 212(a)(9)(B)", who="other_firm")["results"])
 
-    def research_9_a_firms_documents_are_private_to_it(self):
+    def test_9_a_firms_documents_are_private_to_it(self):
         text = "Practice note: the zyqworth checklist for consular interviews."
         with service_tx() as conn:
             conn.execute(
@@ -268,7 +268,7 @@ class ResearchTests(DocumentFlowTests):
         self.assertNotIn(f"firm-test-{self.tag}",
                          [s["id"] for s in self.call("other_firm", "GET", "/api/v2/research/library").json()])
 
-    def research_10_an_attorney_adds_a_text_document_and_staff_search_it(self):
+    def test_10_an_attorney_adds_a_text_document_and_staff_search_it(self):
         text = "Practice note on quorvex evidence.\n\nAsk the client for joint quorvex records from both spouses."
         res = self.add("Quorvex note.txt", text.encode(), title="Quorvex practice note")
         self.assertEqual(res.status_code, 200, res.text)
@@ -285,7 +285,7 @@ class ResearchTests(DocumentFlowTests):
         # The same file again is refused.
         self.assertEqual(self.add("copy.txt", text.encode()).status_code, 409)
 
-    def research_11_pdf_and_word_are_read_with_page_and_paragraph_citations(self):
+    def test_11_pdf_and_word_are_read_with_page_and_paragraph_citations(self):
         res = self.add("certificate.pdf", SAMPLE_PDF)
         self.assertEqual(res.status_code, 200, res.text)
         self.assertEqual(res.json()["added"]["pages_without_text"], [])
@@ -303,7 +303,7 @@ class ResearchTests(DocumentFlowTests):
         self.assertEqual((hit["citation"], hit["text"]),
                          ("guide.docx, paragraphs 1–2", "Zentrova filing guide.\n\nSecond zentrova paragraph."))
 
-    def research_12_unreadable_files_are_refused_not_added_empty(self):
+    def test_12_unreadable_files_are_refused_not_added_empty(self):
         before = len(self.call("admin", "GET", "/api/v2/research/documents").json()["documents"])
         cases = [("notes.exe", b"MZ...", 415), ("fake.pdf", b"not a pdf", 415), ("broken.pdf", b"%PDF-1.4 broken", 422),
                  ("latin1.txt", "caf\xe9".encode("latin-1"), 422), ("empty.txt", b"", 400), ("blank.txt", b"\n\n  \n", 422),
@@ -312,7 +312,7 @@ class ResearchTests(DocumentFlowTests):
             self.assertEqual(self.add(name, content).status_code, code, name)
         self.assertEqual(len(self.call("admin", "GET", "/api/v2/research/documents").json()["documents"]), before)
 
-    def research_13_only_admins_and_attorneys_add_or_remove(self):
+    def test_13_only_admins_and_attorneys_add_or_remove(self):
         d = self.call("paralegal", "GET", "/api/v2/research/documents").json()
         self.assertFalse(d["can_manage"])
         self.assertEqual(self.add("p.txt", b"Paralegal note.", who="paralegal").status_code, 403)
@@ -323,7 +323,7 @@ class ResearchTests(DocumentFlowTests):
         # Official law cannot be removed through this door.
         self.assertEqual(self.call("admin", "POST", "/api/v2/research/documents/usc-title8/remove").status_code, 404)
 
-    def research_14_removing_a_document_removes_it_everywhere_and_is_logged(self):
+    def test_14_removing_a_document_removes_it_everywhere_and_is_logged(self):
         d = self.call("admin", "GET", "/api/v2/research/documents").json()
         doc = next(x for x in d["documents"] if x["file_name"] == "Quorvex_note.txt")
         res = self.call("admin", "POST", f"/api/v2/research/documents/{doc['id']}/remove")
@@ -339,6 +339,4 @@ class ResearchTests(DocumentFlowTests):
 
 
 if __name__ == "__main__":
-    loader = unittest.TestLoader()
-    loader.testMethodPrefix = "research_"
-    unittest.main(testLoader=loader)
+    unittest.main()

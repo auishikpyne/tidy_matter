@@ -9,7 +9,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(__file__))
-from test_verdikt_documents import DocumentFlowTests  # noqa: E402
+from firm_case import FirmCase  # noqa: E402
 from strategy_helpers import confirm_strategy  # noqa: E402
 
 from verdikt.db import service_tx  # noqa: E402
@@ -28,8 +28,8 @@ STEPS = {
 }
 
 
-class FollowupTests(DocumentFlowTests):
-    """Reuses the document tests' firm and case (the client is the beneficiary); runs only the fu_* tests."""
+class FollowupTests(FirmCase):
+    """Uses the shared firm and case (the client is the beneficiary)."""
 
     @classmethod
     def setUpClass(cls):
@@ -39,7 +39,7 @@ class FollowupTests(DocumentFlowTests):
     def save(self, step, answers):
         return self.call("client", "PUT", f"/api/v2/me/followup/{step}", json={"answers": answers})
 
-    def fu_1_not_before_the_strategy_and_not_by_the_client(self):
+    def test_1_not_before_the_strategy_and_not_by_the_client(self):
         self.assertEqual(self.call("admin", "POST", self.path).status_code, 409, "strategy first")
         self.assertEqual(self.call("client", "GET", "/api/v2/me/followup").json()["sent_at"], None)
         self.assertEqual(self.save("about", STEPS["about"]).status_code, 409, "not sent yet")
@@ -49,7 +49,7 @@ class FollowupTests(DocumentFlowTests):
         res = self.call("admin", "POST", f"/api/v2/cases/{self.case_id}/people/{self.petitioner}/followup")
         self.assertEqual(res.status_code, 409, "the petitioner has no portal access yet")
 
-    def fu_2_firm_sends_and_client_is_told(self):
+    def test_2_firm_sends_and_client_is_told(self):
         res = self.call("admin", "POST", self.path)
         self.assertEqual(res.status_code, 200, res.text)
         self.assertIn("Your law firm needs a few more details", self.emails_to(self.client_email))
@@ -60,7 +60,7 @@ class FollowupTests(DocumentFlowTests):
         self.assertEqual([s["id"] for s in fu["sections"]], list(STEPS))
         self.assertEqual(len(fu["missing"]), 6)
 
-    def fu_3_wrong_answers_are_not_saved(self):
+    def test_3_wrong_answers_are_not_saved(self):
         res = self.save("contact", {"phone": "12"})
         self.assertEqual(res.status_code, 422)
         self.assertIn("phone", res.json()["detail"]["errors"])
@@ -71,7 +71,7 @@ class FollowupTests(DocumentFlowTests):
         self.assertEqual(n, 0)
         self.assertEqual(self.call("client", "POST", "/api/v2/me/followup/submit").status_code, 409, "not finished")
 
-    def fu_4_answers_are_saved_as_client_facts_and_keep_the_strategy(self):
+    def test_4_answers_are_saved_as_client_facts_and_keep_the_strategy(self):
         for step, answers in STEPS.items():
             res = self.save(step, answers)
             self.assertEqual(res.status_code, 200, f"{step}: {res.text}")
@@ -90,7 +90,7 @@ class FollowupTests(DocumentFlowTests):
         strategy = self.call("admin", "GET", f"/api/v2/cases/{self.case_id}").json()["strategy"]
         self.assertFalse(strategy["stale"], "addresses and parents are not strategy facts")
 
-    def fu_5_submit_locks_the_answers_and_tells_the_firm(self):
+    def test_5_submit_locks_the_answers_and_tells_the_firm(self):
         res = self.call("client", "POST", "/api/v2/me/followup/submit")
         self.assertEqual(res.status_code, 200, res.text)
         self.assertIsNotNone(res.json()["submitted_at"])
@@ -105,7 +105,7 @@ class FollowupTests(DocumentFlowTests):
         seen = self.call("admin", "GET", self.path).json()
         self.assertEqual(seen["answers"]["home"]["home"]["street"], "14 Lake Road")
 
-    def fu_5b_interview_answers_leave_out_the_followup_answers(self):
+    def test_5b_interview_answers_leave_out_the_followup_answers(self):
         # Follow-up answers (addresses, parents) are checked in the Forms tab, not with the interview answers.
         res = self.call("admin", "GET", f"/api/v2/cases/{self.case_id}/intake")
         self.assertEqual(res.status_code, 200, res.text)
@@ -118,7 +118,7 @@ class FollowupTests(DocumentFlowTests):
         detail = self.call("admin", "GET", f"/api/v2/cases/{self.case_id}").json()
         self.assertEqual(detail["intake"]["to_check"], interview)
 
-    def fu_6_forms_suggest_the_answers_but_do_not_fill_them(self):
+    def test_6_forms_suggest_the_answers_but_do_not_fill_them(self):
         forms = {f["id"]: f for f in self.call("admin", "GET", f"/api/v2/cases/{self.case_id}/forms").json()["forms"]}
         self.assertEqual(set(forms), {"i130", "i130a"})
         a = {q["key"]: q for q in forms["i130a"]["questions"]}
@@ -137,7 +137,7 @@ class FollowupTests(DocumentFlowTests):
                          ("confirmed", "Confirmed from: Client's answers"))
         self.assertEqual(a["family_name"]["state"], "missing", "nothing to confirm: stays for the lawyer")
 
-    def fu_7_sending_again_reopens_the_answers(self):
+    def test_7_sending_again_reopens_the_answers(self):
         self.assertEqual(self.call("admin", "POST", self.path).status_code, 200)
         fu = self.call("client", "GET", "/api/v2/me/followup").json()
         self.assertIsNone(fu["submitted_at"])
@@ -146,6 +146,4 @@ class FollowupTests(DocumentFlowTests):
 
 
 if __name__ == "__main__":
-    loader = unittest.TestLoader()
-    loader.testMethodPrefix = "fu_"
-    unittest.main(testLoader=loader)
+    unittest.main()

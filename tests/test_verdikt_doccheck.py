@@ -10,7 +10,7 @@ import unittest
 from unittest import mock
 
 sys.path.insert(0, os.path.dirname(__file__))
-from test_verdikt_documents import JPEG, DocumentFlowTests  # noqa: E402
+from firm_case import JPEG, FirmCase  # noqa: E402
 from strategy_helpers import confirm_strategy  # noqa: E402
 
 import psycopg  # noqa: E402
@@ -41,8 +41,8 @@ def using(checker):
     return mock.patch.object(documents, "run_check", lambda doc_id, content: run.run_check(doc_id, content, checker=checker))
 
 
-class DocCheckTests(DocumentFlowTests):
-    """Reuses the document tests' firm, case and client; runs only the check_* tests below."""
+class DocCheckTests(FirmCase):
+    """Uses the shared firm, case and client."""
 
     @classmethod
     def setUpClass(cls):
@@ -59,7 +59,7 @@ class DocCheckTests(DocumentFlowTests):
         return next(d for d in self.call("client", "GET", "/api/v2/me/case").json()["documents"]
                     if d["original_filename"] == filename)
 
-    def check_1_result_saved_and_fields_become_proposed_facts(self):
+    def test_1_result_saved_and_fields_become_proposed_facts(self):
         fields = {"passport_number": FieldRead("A06712385", "A06712385", 1, "high", "machine-readable lines agree"),
                   "date_of_expiry": FieldRead("2032-01-09", "09 JAN 2032", 1, "medium"),
                   "date_of_issue": FieldRead(None, "10/01/2022", 1, "low", "date can be read more than one way")}
@@ -94,7 +94,7 @@ class DocCheckTests(DocumentFlowTests):
         self.assertEqual({x["code"] for x in firm["check_result"]["findings"]}, {"blurry", "expires_soon"})
         self.assertIn("date_of_issue", firm["check_result"]["fields"])  # unconverted date kept for a person
 
-    def check_2_crash_fails_closed(self):
+    def test_2_crash_fails_closed(self):
         def crashing(*a, **k):
             raise RuntimeError("model server down")
         with using(crashing):
@@ -111,7 +111,7 @@ class DocCheckTests(DocumentFlowTests):
         self.assertEqual(run_row["status"], "failed")
         self.assertIn("model server down", run_row["error"])
 
-    def check_3_green_card_sides_in_two_files(self):
+    def test_3_green_card_sides_in_two_files(self):
         item = self.call("admin", "GET", f"/api/v2/cases/{self.case_id}").json()
         gc = next(i["id"] for i in item["checklist"] if i["name"] == "Green card (front and back)")
         # Staff upload on the petitioner's behalf is not a client route: use the petitioner item via service.
@@ -137,7 +137,7 @@ class DocCheckTests(DocumentFlowTests):
                  filename, "0" * 64))
         documents.run_check(doc_id, JPEG)
 
-    def check_5_child_birth_certificate_age_and_kept_apart(self):
+    def test_5_child_birth_certificate_age_and_kept_apart(self):
         """A child's birth certificate is checked for age, and its details are saved as the child's,
         never as the parent's own birth details (which feed the forms and the matching check)."""
         fields = {"full_name": FieldRead("FARZANA ISLAM", "FARZANA ISLAM", 1, "high"),
@@ -171,7 +171,7 @@ class DocCheckTests(DocumentFlowTests):
         return next(d for d in self.call("admin", "GET", f"/api/v2/cases/{self.case_id}").json()["documents"]
                     if d["original_filename"] == filename)
 
-    def check_6_a_check_that_was_cut_off_can_be_started_again(self):
+    def test_6_a_check_that_was_cut_off_can_be_started_again(self):
         doc = self._pending(self.my_items()["Passport (photo page)"], "cutoff.jpg")
         self._sent(doc)
         url = f"/api/v2/documents/{doc['id']}/check-again"
@@ -196,7 +196,7 @@ class DocCheckTests(DocumentFlowTests):
         self.assertEqual((d["check_status"], d["check_stuck"]), ("done", False))
         self.assertEqual(self.call("admin", "POST", url).status_code, 409, "a finished check is not run again")
 
-    def check_7_rejecting_a_spare_file_keeps_the_accepted_one(self):
+    def test_7_rejecting_a_spare_file_keeps_the_accepted_one(self):
         item = self.my_items()["Passport (photo page)"]
         good, spare = self._pending(item, "good.jpg"), self._pending(item, "spare.jpg")
         self._sent(good, spare)
@@ -220,7 +220,7 @@ class DocCheckTests(DocumentFlowTests):
         self.assertEqual(review(good, decision="rejected", note="Wrong.").status_code, 200, "no other accepted file: no question")
         self.assertEqual(status(), "rejected")
 
-    def check_4_users_cannot_write_a_check_result(self):
+    def test_4_users_cannot_write_a_check_result(self):
         from verdikt.auth import CurrentUser
         import jwt
         claims = jwt.decode(self.tokens["client"], options={"verify_signature": False})
@@ -235,6 +235,4 @@ class DocCheckTests(DocumentFlowTests):
 
 
 if __name__ == "__main__":
-    loader = unittest.TestLoader()
-    loader.testMethodPrefix = "check_"
-    unittest.main(testLoader=loader)
+    unittest.main()

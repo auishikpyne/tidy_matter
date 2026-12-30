@@ -243,10 +243,10 @@ cd backend && python scripts/create_firm.py --firm "Example Immigration Law" --n
 
 Open [localhost:3000](http://localhost:3000) and sign in with that email. On your own computer, the sign-in message appears in the local test inbox at [localhost:54324](http://localhost:54324). To see a full case without any setup, watch the video.
 
-To run one set of rule tests, which don't need AI:
+To run all the tests, with the local database running (they don't need AI):
 
 ```bash
-PYTHONPATH=backend:tests python -m unittest -v tests/test_forms_rules.py
+PYTHONPATH=backend:tests python -m unittest discover -s tests
 ```
 
 </details>

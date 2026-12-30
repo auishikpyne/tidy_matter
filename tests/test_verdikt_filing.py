@@ -10,7 +10,7 @@ import unittest
 import uuid
 
 sys.path.insert(0, os.path.dirname(__file__))
-from test_verdikt_documents import DocumentFlowTests  # noqa: E402
+from firm_case import FirmCase  # noqa: E402
 from strategy_helpers import confirm_strategy  # noqa: E402
 from create_firm import find_or_create_user  # noqa: E402
 from test_verdikt_auth import real_token  # noqa: E402
@@ -35,9 +35,9 @@ def a_value(form, q):
     raise AssertionError(f"no test value fits {form.id}.{q.key}")
 
 
-class FilingTests(DocumentFlowTests):
+class FilingTests(FirmCase):
     documents_disagree = True      # fil_2 adds document readings that differ from the test values of fil_4
-    """Reuses the document tests' firm and case; runs only the fil_* tests, in order."""
+    """Uses the shared firm and case; the tests run in order."""
 
     @classmethod
     def setUpClass(cls):
@@ -85,7 +85,7 @@ class FilingTests(DocumentFlowTests):
             return {w.field_name.split(".")[-1]: w.field_value for p in doc for w in p.widgets()}
 
     # ------------------------------------------------------------------
-    def fil_1_not_ready_says_what_is_missing_and_is_staff_only(self):
+    def test_1_not_ready_says_what_is_missing_and_is_staff_only(self):
         v = self.filing()
         self.assertFalse(v["ready"])
         self.assertFalse(v["can_approve"])
@@ -101,7 +101,7 @@ class FilingTests(DocumentFlowTests):
         self.assertEqual(self.call("other_firm", "GET", self.path).status_code, 404)
         self.assertIsNone(self.call("admin", "GET", f"/api/v2/cases/{self.case_id}").json()["filing"]["decision"])
 
-    def fil_2_documents_accepted_but_a_difference_needs_a_look(self):
+    def test_2_documents_accepted_but_a_difference_needs_a_look(self):
         confirm_strategy(self.case_id, self.firm)
         res = self.call("admin", "POST", f"/api/v2/cases/{self.case_id}/gates/document_list", json={"decision": "approved"})
         self.assertEqual(res.status_code, 200, res.text)
@@ -132,7 +132,7 @@ class FilingTests(DocumentFlowTests):
                          ["Full name (beneficiary): the values differ. Look at it and add a note."])
         self.assertFalse(self.line(v, "form_i130")["ok"])
 
-    def fil_3_a_lawyer_notes_the_difference_for_the_values_shown(self):
+    def test_3_a_lawyer_notes_the_difference_for_the_values_shown(self):
         cm = self.call("admin", "GET", f"/api/v2/cases/{self.case_id}/crossmatch").json()
         name = next(c for c in cm["checks"] if c["id"] == "beneficiary_name")
         self.assertTrue(name["needs_review"])
@@ -154,7 +154,7 @@ class FilingTests(DocumentFlowTests):
         self.assertEqual(self.call("admin", "POST", url, json=good).status_code, 409, "already looked at")
         self.assertTrue(self.line(self.filing(), "details")["ok"])
 
-    def fil_4_every_form_answer_confirmed_makes_it_ready(self):
+    def test_4_every_form_answer_confirmed_makes_it_ready(self):
         with service_tx() as conn:
             for form in FORMS["F2A_CONSULAR"]:
                 for q in form.questions:
@@ -190,7 +190,7 @@ class FilingTests(DocumentFlowTests):
         self.assertFalse(p["can_approve"], "a paralegal sees the checklist but cannot approve")
         self.assertEqual(self.step(), ("final_review", "lawyer"), "the workflow waits for the lawyer's approval")
 
-    def fil_4b_two_names_for_one_person_block_the_filing_until_they_agree(self):
+    def test_4b_two_names_for_one_person_block_the_filing_until_they_agree(self):
         def surname(value, form="i130a", key="family_name"):
             res = self.call("admin", "POST", f"/api/v2/cases/{self.case_id}/forms/{form}/answers", json={"key": key, "value": value})
             self.assertEqual(res.status_code, 200, res.text)
@@ -212,7 +212,7 @@ class FilingTests(DocumentFlowTests):
         self.assertTrue(v["ready"], [l for l in v["lines"] if not l["ok"]])
         self.assertEqual(sum(p["boxes"] for p in v["forms_listed"][0]["left_to_fill"]), v["forms_listed"][0]["boxes_by_hand"])
 
-    def fil_5_only_a_lawyer_approves_the_package_as_shown(self):
+    def test_5_only_a_lawyer_approves_the_package_as_shown(self):
         v = self.filing()
         self.assertEqual(self.approve("paralegal", package_hash=v["package_hash"], confirmed=True).status_code, 403)
         self.assertEqual(self.approve(package_hash=v["package_hash"]).status_code, 400, "the box must be ticked")
@@ -244,7 +244,7 @@ class FilingTests(DocumentFlowTests):
         self.assertEqual(fingerprint(g["package"]), g["package_hash"])
         self.assertIn("i130a", g["package"]["forms"])
 
-    def fil_6_any_change_ends_the_approval(self):
+    def test_6_any_change_ends_the_approval(self):
         form = FORMS["F2A_CONSULAR"][0]
         q = next(q for q in form.questions if q.kind == "text" and not q.fixed and problem(form, q, "Tester") is None)
         res = self.call("admin", "POST", f"/api/v2/cases/{self.case_id}/forms/i130/answers",
@@ -285,7 +285,7 @@ class FilingTests(DocumentFlowTests):
                 "and row_id = %s and action = 'UPDATE' order by id", (str(self.case_id),)).fetchall()]
         self.assertEqual(moves[-4:], ["ready_to_file", "final_review", "ready_to_file", "document_review"])
 
-    def fil_7_a_lawyer_withdraws_with_a_reason_and_nothing_is_erased(self):
+    def test_7_a_lawyer_withdraws_with_a_reason_and_nothing_is_erased(self):
         url = f"{self.approve_path}/withdraw"
         self.assertEqual(self.call("paralegal", "POST", url, json={"note": "x"}).status_code, 403)
         self.assertEqual(self.call("admin", "POST", url, json={"note": " "}).status_code, 400)
@@ -310,6 +310,4 @@ class FilingTests(DocumentFlowTests):
 
 
 if __name__ == "__main__":
-    loader = unittest.TestLoader()
-    loader.testMethodPrefix = "fil_"
-    unittest.main(testLoader=loader)
+    unittest.main()
