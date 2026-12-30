@@ -74,3 +74,6 @@ supabase/.temp/
 
 # test documents (made by evals/documents/make_documents.py)
 evals/documents/files/
+
+# the public website, made by scripts/build_website.sh
+/.website/

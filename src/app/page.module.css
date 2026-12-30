@@ -260,6 +260,24 @@
   color: #b9c4d4;
 }
 
+/* ---------- demo video ---------- */
+.demo {
+  padding-top: 40px;
+  padding-bottom: 24px;
+  scroll-margin-top: 40px;
+}
+.demo .sectionHead {
+  margin-bottom: 28px;
+}
+.video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--dark);
+}
+
 /* ---------- features ---------- */
 .features {
   display: grid;

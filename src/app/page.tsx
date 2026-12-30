@@ -6,6 +6,10 @@ import Reveal from '@/components/landing/Reveal';
 
 const CONTACT = 'mailto:sales@tidymatter.com?subject=Tidy%20Matter%20pilot';
 
+// The public website (scripts/build_website.sh) is this same page: with the demo video, and without
+// the sign-in buttons until the app itself is online.
+const WEBSITE_ONLY = process.env.NEXT_PUBLIC_WEBSITE_ONLY === '1';
+
 const FEATURES = [
   {
     title: 'Document collection',
@@ -70,13 +74,20 @@ export default function LandingPage() {
             Tidy Matter
           </Link>
           <nav className={styles.nav} aria-label="Main">
+            {WEBSITE_ONLY && <a href="#demo">Demo</a>}
             <a href="#product">Product</a>
             <a href="#how">How it works</a>
             <a href="#principles">Principles</a>
           </nav>
           <div className={styles.headerActions}>
-            <Link href="/client/login" className={styles.linkBtn}>Client portal</Link>
-            <Link href="/firm/login" className={styles.darkBtnSm}>Firm sign in</Link>
+            {WEBSITE_ONLY ? (
+              <a href={CONTACT} className={styles.darkBtnSm}>Request a pilot</a>
+            ) : (
+              <>
+                <Link href="/client/login" className={styles.linkBtn}>Client portal</Link>
+                <Link href="/firm/login" className={styles.darkBtnSm}>Firm sign in</Link>
+              </>
+            )}
           </div>
         </div>
       </header>
@@ -103,7 +114,11 @@ export default function LandingPage() {
             </Reveal>
             <Reveal immediate delay={0.24} className={styles.ctas}>
               <a href={CONTACT} className={styles.darkBtn}>Request a pilot</a>
-              <a href="#how" className={styles.ghostBtn}>See how it works</a>
+              {WEBSITE_ONLY ? (
+                <a href="#demo" className={styles.ghostBtn}>Watch the demo</a>
+              ) : (
+                <a href="#how" className={styles.ghostBtn}>See how it works</a>
+              )}
             </Reveal>
           </div>
           <Reveal immediate delay={0.2} className={styles.heroDemo}>
@@ -111,6 +126,18 @@ export default function LandingPage() {
             <p className={styles.demoNote}>Sample case. Names and numbers are fictional.</p>
           </Reveal>
         </section>
+
+        {/* Demo video (public website only) */}
+        {WEBSITE_ONLY && (
+          <section id="demo" className={`${styles.section} ${styles.demo}`}>
+            <Reveal className={styles.sectionHead}>
+              <p className={styles.kicker}>Demo</p>
+              <h2 className={styles.h2}>One case, start to finish</h2>
+            </Reveal>
+            <video className={styles.video} src="/demo.mp4" poster="/demo-poster.jpg" controls playsInline preload="none" aria-label="Tidy Matter demo video, 4 minutes, with subtitles" />
+            <p className={styles.demoNote}>4 minutes, with subtitles. The people and documents are invented.</p>
+          </section>
+        )}
 
         {/* Features */}
         <section id="product" className={styles.section}>
@@ -179,7 +206,11 @@ export default function LandingPage() {
             <h2 className={styles.h2}>Join the pilot</h2>
             <div className={styles.ctas}>
               <a href={CONTACT} className={styles.darkBtn}>Request a pilot</a>
-              <Link href="/firm/login" className={styles.ghostBtn}>Firm sign in</Link>
+              {WEBSITE_ONLY ? (
+                <a href="#demo" className={styles.ghostBtn}>Watch the demo</a>
+              ) : (
+                <Link href="/firm/login" className={styles.ghostBtn}>Firm sign in</Link>
+              )}
             </div>
           </Reveal>
         </section>
